@@ -53,75 +53,93 @@
         <h2>Neptune's Moons</h2>
         <div class="fake-table" style="margin-top: 1.5rem;">
           <div class="fake-table-caption">Major and minor moons of Neptune with discovery details</div>
-          <div class="fake-table-header" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
-            <div class="fake-table-cell">Name</div>
-            <div class="fake-table-cell">Diameter (km)</div>
-            <div class="fake-table-cell">Orbital Period (days)</div>
-            <div class="fake-table-cell">Discovery Year</div>
+          <div class="fake-table-header" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
+            <div class="fake-table-cell sortable" data-sort-col="0" data-sort-type="string">Name</div>
+            <div class="fake-table-cell sortable" data-sort-col="1" data-sort-type="number">Diameter (km)</div>
+            <div class="fake-table-cell sortable" data-sort-col="2" data-sort-type="number">Orbital Period (days)</div>
+            <div class="fake-table-cell sortable" data-sort-col="3" data-sort-type="number">Discovery Year</div>
             <div class="fake-table-cell">Discoverer</div>
+            <div class="fake-table-cell actions-cell">Actions</div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
+            <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Wrackspurtia</div>
+            <div class="fake-table-cell">-7</div>
+            <div class="fake-table-cell">9¾</div>
+            <div class="fake-table-cell">3027</div>
+            <div class="fake-table-cell">Luna Lovegood</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Wrackspurtia">&times;</button></div>
+          </div>
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Triton</div>
             <div class="fake-table-cell">2,707</div>
             <div class="fake-table-cell">-5.877 (retrograde)</div>
             <div class="fake-table-cell">1846</div>
             <div class="fake-table-cell">William Lassell</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Triton">&times;</button></div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Proteus</div>
             <div class="fake-table-cell">420</div>
             <div class="fake-table-cell">1.122</div>
             <div class="fake-table-cell">1989</div>
             <div class="fake-table-cell">Voyager 2</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Proteus">&times;</button></div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Nereid</div>
             <div class="fake-table-cell">340</div>
             <div class="fake-table-cell">360.13</div>
             <div class="fake-table-cell">1949</div>
             <div class="fake-table-cell">Gerard Kuiper</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Nereid">&times;</button></div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Larissa</div>
             <div class="fake-table-cell">194</div>
             <div class="fake-table-cell">0.555</div>
             <div class="fake-table-cell">1981</div>
             <div class="fake-table-cell">Harold Reitsema et al.</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Larissa">&times;</button></div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Galatea</div>
             <div class="fake-table-cell">176</div>
             <div class="fake-table-cell">0.429</div>
             <div class="fake-table-cell">1989</div>
             <div class="fake-table-cell">Voyager 2</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Galatea">&times;</button></div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Despina</div>
             <div class="fake-table-cell">150</div>
             <div class="fake-table-cell">0.335</div>
             <div class="fake-table-cell">1989</div>
             <div class="fake-table-cell">Voyager 2</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Despina">&times;</button></div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Thalassa</div>
             <div class="fake-table-cell">80</div>
             <div class="fake-table-cell">0.311</div>
             <div class="fake-table-cell">1989</div>
             <div class="fake-table-cell">Voyager 2</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Thalassa">&times;</button></div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Naiad</div>
             <div class="fake-table-cell">60</div>
             <div class="fake-table-cell">0.294</div>
             <div class="fake-table-cell">1989</div>
             <div class="fake-table-cell">Voyager 2</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Naiad">&times;</button></div>
           </div>
-          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr;">
+          <div class="fake-table-row" style="grid-template-columns: 1fr 1fr 1fr 1fr 1.5fr 0.6fr;">
             <div class="fake-table-cell" style="font-weight: 600; color: var(--color-text-primary);">Hippocamp</div>
             <div class="fake-table-cell">34</div>
             <div class="fake-table-cell">0.950</div>
             <div class="fake-table-cell">2013</div>
             <div class="fake-table-cell">Mark Showalter</div>
+            <div class="fake-table-cell actions-cell"><button type="button" class="btn-delete" aria-label="Delete Hippocamp">&times;</button></div>
           </div>
         </div>
       </div>
@@ -281,6 +299,8 @@
   </div>
 
   <script src="/js/version-switcher.js"></script>
+  <script src="/js/inaccessible/sortable-table.js"></script>
+  <script src="/js/inaccessible/delete-row.js"></script>
   <script src="/js/inaccessible/tabs.js"></script>
   <script src="/js/inaccessible/accordion.js"></script>
   <script src="/js/inaccessible/carousel.js"></script>

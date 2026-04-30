@@ -50,15 +50,25 @@
                 <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort-col="2" data-sort-type="number">Orbital Period (days)</button></th>
                 <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort-col="3" data-sort-type="number">Discovery Year</button></th>
                 <th scope="col">Discoverer</th>
+                <th scope="col" class="actions-cell">Actions</th>
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <th scope="row">Wrackspurtia</th>
+                <td>-7</td>
+                <td>9¾</td>
+                <td>3027</td>
+                <td>Luna Lovegood</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Wrackspurtia">&times;</button></td>
+              </tr>
               <tr>
                 <th scope="row">Triton</th>
                 <td>2,707</td>
                 <td>-5.877 (retrograde)</td>
                 <td>1846</td>
                 <td>William Lassell</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Triton">&times;</button></td>
               </tr>
               <tr>
                 <th scope="row">Proteus</th>
@@ -66,6 +76,7 @@
                 <td>1.122</td>
                 <td>1989</td>
                 <td>Voyager 2</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Proteus">&times;</button></td>
               </tr>
               <tr>
                 <th scope="row">Nereid</th>
@@ -73,6 +84,7 @@
                 <td>360.13</td>
                 <td>1949</td>
                 <td>Gerard Kuiper</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Nereid">&times;</button></td>
               </tr>
               <tr>
                 <th scope="row">Larissa</th>
@@ -80,6 +92,7 @@
                 <td>0.555</td>
                 <td>1981</td>
                 <td>Harold Reitsema et al.</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Larissa">&times;</button></td>
               </tr>
               <tr>
                 <th scope="row">Galatea</th>
@@ -87,6 +100,7 @@
                 <td>0.429</td>
                 <td>1989</td>
                 <td>Voyager 2</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Galatea">&times;</button></td>
               </tr>
               <tr>
                 <th scope="row">Despina</th>
@@ -94,6 +108,7 @@
                 <td>0.335</td>
                 <td>1989</td>
                 <td>Voyager 2</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Despina">&times;</button></td>
               </tr>
               <tr>
                 <th scope="row">Thalassa</th>
@@ -101,6 +116,7 @@
                 <td>0.311</td>
                 <td>1989</td>
                 <td>Voyager 2</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Thalassa">&times;</button></td>
               </tr>
               <tr>
                 <th scope="row">Naiad</th>
@@ -108,6 +124,7 @@
                 <td>0.294</td>
                 <td>1989</td>
                 <td>Voyager 2</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Naiad">&times;</button></td>
               </tr>
               <tr>
                 <th scope="row">Hippocamp</th>
@@ -115,9 +132,11 @@
                 <td>0.950</td>
                 <td>2013</td>
                 <td>Mark Showalter</td>
+                <td class="actions-cell"><button type="button" class="btn-delete" aria-label="Delete Hippocamp">&times;</button></td>
               </tr>
             </tbody>
           </table>
+          <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-delete-live></div>
         </div>
       </section>
 
@@ -289,6 +308,7 @@
 
   <script src="/js/version-switcher.js"></script>
   <script src="/js/components/sortable-table.js"></script>
+  <script src="/js/components/delete-row.js"></script>
   <script src="/js/components/tabs.js"></script>
   <script src="/js/components/accordion.js"></script>
   <script src="/js/components/carousel.js"></script>
