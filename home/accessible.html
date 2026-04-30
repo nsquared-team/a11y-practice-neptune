@@ -52,7 +52,7 @@
           <p>Explore the latest findings from Neptune research and observation programs.</p>
         </div>
 
-        <div class="card-grid">
+        <div class="card-grid" id="discoveries-grid">
           <a href="/data/accessible.html" class="card card-link">
             <img src="/images/triton.webp" alt="" class="card-image">
             <div class="card-body">
@@ -77,6 +77,11 @@
             </div>
           </a>
         </div>
+
+        <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
+          <button type="button" class="btn btn-secondary" id="load-more-btn">Load more discoveries</button>
+        </div>
+        <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-load-status></div>
       </div>
     </section>
 
@@ -140,5 +145,6 @@
   </footer>
 
   <script src="/js/version-switcher.js"></script>
+  <script src="/js/components/load-more.js"></script>
 </body>
 </html>
