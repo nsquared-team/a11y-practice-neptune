@@ -1,5 +1,6 @@
 /**
- * Inaccessible Carousel — auto-rotating, no pause, div arrows, no keyboard
+ * Inaccessible Carousel — auto-rotating, div arrows, no keyboard.
+ * Pause button exists but is click-only (no key handler), matching the prev/next arrow failure.
  */
 (function () {
   document.querySelectorAll('[data-fake-carousel]').forEach(function (carousel) {
@@ -7,8 +8,11 @@
     var slides = carousel.querySelectorAll('.carousel-slide');
     var prevArrow = carousel.querySelector('.carousel-prev-arrow');
     var nextArrow = carousel.querySelector('.carousel-next-arrow');
+    var pauseBtn = carousel.querySelector('.carousel-pause-btn');
     var dots = carousel.querySelectorAll('.carousel-dot');
     var current = 0;
+    var autoplayInterval = null;
+    var isPlaying = false;
 
     function goTo(index) {
       if (index < 0) index = slides.length - 1;
@@ -20,12 +24,29 @@
       });
     }
 
-    // Click-only arrows
+    function startAutoplay() {
+      autoplayInterval = setInterval(function () { goTo(current + 1); }, 4000);
+      isPlaying = true;
+      if (pauseBtn) pauseBtn.textContent = '⏸';
+    }
+
+    function stopAutoplay() {
+      clearInterval(autoplayInterval);
+      isPlaying = false;
+      if (pauseBtn) pauseBtn.textContent = '▶';
+    }
+
     if (prevArrow) {
       prevArrow.addEventListener('click', function () { goTo(current - 1); });
     }
     if (nextArrow) {
       nextArrow.addEventListener('click', function () { goTo(current + 1); });
+    }
+    if (pauseBtn) {
+      // Click-only — no keydown handler, so Enter/Space do nothing
+      pauseBtn.addEventListener('click', function () {
+        isPlaying ? stopAutoplay() : startAutoplay();
+      });
     }
 
     dots.forEach(function (dot, i) {
@@ -33,8 +54,6 @@
     });
 
     goTo(0);
-
-    // Auto-rotate with no pause control
-    setInterval(function () { goTo(current + 1); }, 4000);
+    startAutoplay();
   });
 })();
