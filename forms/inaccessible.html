@@ -24,6 +24,10 @@
       box-shadow: none !important;
       border-color: rgba(126, 184, 255, 0.5) !important;
     }
+    /* Anchor jumps land focused field behind the sticky header — WCAG 2.4.11 failure */
+    .form-input, .form-select, .form-textarea {
+      scroll-margin-top: 0 !important;
+    }
   </style>
 </head>
 <body>
@@ -55,9 +59,15 @@
       </div>
 
       <div id="mission-form-fake">
+        <!-- Fake error summary — looks like the accessible one, but no role="alert", no focus shift, no anchor links -->
+        <div id="fake-error-summary" class="error-summary" style="display: none;">
+          <div class="error-summary-title" id="fake-error-summary-title"></div>
+          <ul class="error-summary-list" id="fake-error-summary-list"></ul>
+        </div>
+
         <!-- Text Inputs — placeholder only, no <label> elements -->
         <div class="form-group">
-          <input type="text" class="form-input" placeholder="Full Name *">
+          <input type="text" id="fake-name" class="form-input" placeholder="Full Name *">
           <div class="form-error" style="display: none;"></div>
         </div>
 
@@ -66,7 +76,7 @@
         </div>
 
         <div class="form-group">
-          <input type="text" class="form-input" placeholder="Email Address *">
+          <input type="text" id="fake-email" class="form-input" placeholder="Email Address *">
           <div class="form-error" style="display: none;"></div>
         </div>
 
@@ -153,10 +163,10 @@
           <textarea class="form-textarea" rows="4" placeholder="Mission Notes"></textarea>
         </div>
 
-        <!-- Submit — tabbable divs, click-only -->
+        <!-- Submit — real buttons so the validation/summary demo is keyboard-operable -->
         <div class="btn-group" style="margin-top: 2rem;">
-          <div class="btn btn-primary" tabindex="0" onclick="submitFakeForm()">Submit Registration</div>
-          <div class="btn btn-secondary" tabindex="0" onclick="resetFakeForm()">Reset Form</div>
+          <button type="button" class="btn btn-primary" onclick="submitFakeForm()">Submit Registration</button>
+          <button type="button" class="btn btn-secondary" onclick="resetFakeForm()">Reset Form</button>
         </div>
       </div>
     </div>
@@ -206,30 +216,46 @@
       var nameVal = inputs[0].value.trim();
       var emailVal = inputs[2].value.trim();
       var errors = document.querySelectorAll('#mission-form-fake .form-error');
+      var summary = document.getElementById('fake-error-summary');
+      var summaryTitle = document.getElementById('fake-error-summary-title');
+      var summaryList = document.getElementById('fake-error-summary-list');
 
       errors.forEach(function(e) { e.style.display = 'none'; });
       inputs[0].classList.remove('is-invalid');
       inputs[2].classList.remove('is-invalid');
+      summary.style.display = 'none';
+      summaryList.innerHTML = '';
 
-      var valid = true;
+      var problems = [];
 
       if (!nameVal) {
         inputs[0].classList.add('is-invalid');
         errors[0].textContent = 'Please enter your full name.';
         errors[0].style.display = 'block';
-        valid = false;
+        problems.push({ id: 'fake-name', message: 'Enter your full name.' });
       }
 
       if (!emailVal || !emailVal.includes('@')) {
         inputs[2].classList.add('is-invalid');
         errors[1].textContent = 'Please enter a valid email address.';
         errors[1].style.display = 'block';
-        valid = false;
+        problems.push({ id: 'fake-email', message: 'Enter a valid email address.' });
       }
 
-      if (valid) {
+      if (problems.length === 0) {
         alert('Mission registration submitted successfully! Prepare for launch.');
+        return;
       }
+
+      summaryTitle.textContent = problems.length === 1
+        ? 'There is 1 error in this form'
+        : 'There are ' + problems.length + ' errors in this form';
+      summaryList.innerHTML = problems.map(function (p) {
+        return '<li><a href="#' + p.id + '">' + p.message + '</a></li>';
+      }).join('');
+      summary.style.display = 'block';
+      // Note: no focus shift, no role="alert", no aria-live — error appears silently for keyboard/SR users.
+      // Anchor links navigate but the focused field lands behind the sticky header (WCAG 2.4.11).
     }
 
     function resetFakeForm() {

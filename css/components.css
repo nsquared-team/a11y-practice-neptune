@@ -145,6 +145,7 @@
   border: 1px solid var(--color-input-border);
   border-radius: var(--radius-md);
   transition: border-color var(--transition-standard), box-shadow var(--transition-standard);
+  scroll-margin-top: 80px;
 }
 
 .form-input:hover,
@@ -560,6 +561,47 @@ th[aria-sort="none"] .sort-btn::after {
 .fake-table-cell.actions-cell {
   text-align: center;
   width: 64px;
+}
+
+/* Error summary (form validation) */
+.error-summary {
+  border: 2px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.error-summary:focus,
+.error-summary:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.error-summary-title {
+  color: var(--color-danger);
+  font-size: 1.125rem;
+  margin-bottom: 0.75rem;
+}
+
+.error-summary-list {
+  margin: 0;
+  padding-left: 1.5rem;
+  color: var(--color-text-primary);
+}
+
+.error-summary-list li {
+  margin-bottom: 0.375rem;
+}
+
+.error-summary-list a {
+  color: var(--color-danger);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.error-summary-list a:hover {
+  color: var(--color-text-primary);
 }
 
 /* Accordion */

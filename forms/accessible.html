@@ -38,6 +38,11 @@
       </div>
 
       <form id="mission-form" novalidate>
+        <div id="error-summary" class="error-summary" role="alert" hidden>
+          <h2 class="error-summary-title" id="error-summary-title"></h2>
+          <ul class="error-summary-list" id="error-summary-list"></ul>
+        </div>
+
         <!-- Text Inputs -->
         <div class="form-group">
           <label for="astronaut-name" class="form-label">
@@ -178,11 +183,13 @@
     // Form validation
     document.getElementById('mission-form').addEventListener('submit', function(e) {
       e.preventDefault();
-      let valid = true;
       const name = document.getElementById('astronaut-name');
       const nameError = document.getElementById('name-error');
       const email = document.getElementById('email');
       const emailError = document.getElementById('email-error');
+      const summary = document.getElementById('error-summary');
+      const summaryTitle = document.getElementById('error-summary-title');
+      const summaryList = document.getElementById('error-summary-list');
 
       // Reset
       nameError.hidden = true;
@@ -191,6 +198,10 @@
       email.classList.remove('is-invalid');
       name.removeAttribute('aria-invalid');
       email.removeAttribute('aria-invalid');
+      summary.hidden = true;
+      summaryList.innerHTML = '';
+
+      const errors = [];
 
       if (!name.value.trim()) {
         name.classList.add('is-invalid');
@@ -198,7 +209,7 @@
         name.setAttribute('aria-describedby', 'name-error');
         nameError.textContent = 'Please enter your full name.';
         nameError.hidden = false;
-        valid = false;
+        errors.push({ id: 'astronaut-name', message: 'Enter your full name.' });
       }
 
       if (!email.value.trim() || !email.value.includes('@')) {
@@ -207,16 +218,23 @@
         email.setAttribute('aria-describedby', 'email-error');
         emailError.textContent = 'Please enter a valid email address.';
         emailError.hidden = false;
-        valid = false;
+        errors.push({ id: 'email', message: 'Enter a valid email address.' });
       }
 
-      if (valid) {
+      if (errors.length === 0) {
         alert('Mission registration submitted successfully! Prepare for launch.');
-      } else {
-        // Focus the first invalid field
-        var firstInvalid = this.querySelector('[aria-invalid="true"]');
-        if (firstInvalid) firstInvalid.focus();
+        return;
       }
+
+      summaryTitle.textContent = errors.length === 1
+        ? 'There is 1 error in this form'
+        : 'There are ' + errors.length + ' errors in this form';
+      summaryList.innerHTML = errors.map(function (err) {
+        return '<li><a href="#' + err.id + '">' + err.message + '</a></li>';
+      }).join('');
+      summary.hidden = false;
+      summary.setAttribute('tabindex', '-1');
+      summary.focus();
     });
   </script>
 </body>
