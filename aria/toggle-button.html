@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toggle Button — ARIA States and Properties Demos</title>
+  <link rel="stylesheet" href="prism.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="prism.min.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site">
+    <div class="wrap">
+      <h1><a href="index.html">ARIA States &amp; Properties Demos</a></h1>
+      <nav class="site" aria-label="Demo pages">
+        <ul>
+          <li><a href="index.html">Intro</a></li>
+          <li><a href="disclosure.html">Disclosure</a></li>
+          <li><a href="toggle-button.html" aria-current="page">Toggle button</a></li>
+          <li><a href="tablist.html">Tablist</a></li>
+          <li><a href="current.html">Current</a></li>
+          <li><a href="form.html">Form</a></li>
+          <li><a href="disabled.html">Disabled</a></li>
+          <li><a href="debug.html">Debugging</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="page-title">Demo 2: aria-pressed on a toggle button</h1>
+    <p class="page-subtitle">A mute button. The visual works either way. The screen reader experience does not.</p>
+
+    <p>Click each button. Tab to it with a screen reader on. Listen for the difference.</p>
+
+    <div class="demo-grid">
+      <!-- BROKEN VERSION -->
+      <div class="demo-card broken">
+        <span class="demo-label broken">Broken</span>
+        <h3>Label-swap, no <code>aria-pressed</code></h3>
+        <p>The button text changes from "Mute" to "Unmute." Visually clear. To a screen reader user navigating by button list, it sounds like two completely different buttons.</p>
+
+        <button id="mute-broken" type="button">Mute</button>
+
+        <div class="dom-state" aria-hidden="true">
+          <span class="label">What the screen reader hears</span>
+          <span id="hear-broken">"Mute, button"</span>
+        </div>
+      </div>
+
+      <!-- FIXED VERSION -->
+      <div class="demo-card fixed">
+        <span class="demo-label fixed">Fixed</span>
+        <h3>Single label, <code>aria-pressed</code> flips</h3>
+        <p>One button, one label, <code>aria-pressed</code> tracks the on/off state. Screen readers identify it as a stateful toggle and announce the state change.</p>
+
+        <button id="mute-fixed" type="button" class="toggle-btn" aria-pressed="false">Mute</button>
+
+        <div class="dom-state" aria-hidden="true">
+          <span class="label">What the screen reader hears (on focus)</span>
+          <span id="hear-fixed">"Mute, toggle button, not pressed"</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>The code difference</h2>
+      <pre><code class="language-javascript">// Broken — swaps label
+button.addEventListener('click', () =&gt; {
+  button.textContent = button.textContent === 'Mute' ? 'Unmute' : 'Mute';
+});
+
+// Fixed — single label, aria-pressed flips
+button.addEventListener('click', () =&gt; {
+  const pressed = button.getAttribute('aria-pressed') === 'true';
+  button.setAttribute('aria-pressed', String(!pressed));
+});</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Why the label-swap version is broken</h2>
+      <p>Screen readers expose a "list of buttons" navigation mode. A user pulling that up sees button labels, not button states. With the broken version:</p>
+      <ul>
+        <li>If the audio is currently muted, the button reads "Unmute"</li>
+        <li>If the audio is unmuted, the button reads "Mute"</li>
+        <li>The user can never see both possibilities at once. They have to interact with the button to learn what state it's in.</li>
+      </ul>
+      <p>With <code>aria-pressed</code>, the button identifies as a <em>toggle button</em>. Both states ("pressed," "not pressed") are part of the announcement. The user doesn't have to guess.</p>
+    </section>
+
+    <section class="card">
+      <h2>Pressed vs. selected vs. checked</h2>
+      <p>Three attributes that look interchangeable. They are not. Each one ships with assumptions about the widget it lives on.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Lives on</th>
+            <th>Use it for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>aria-pressed</code></td>
+            <td>Buttons (<code>role="button"</code>)</td>
+            <td>On/off toggle buttons. Mute, bold, pin, favorite, follow.</td>
+          </tr>
+          <tr>
+            <td><code>aria-selected</code></td>
+            <td>Tabs, listbox options, treegrid rows, gridcells</td>
+            <td>Selection within a set. Tabs, file pickers, "select multiple from this list."</td>
+          </tr>
+          <tr>
+            <td><code>aria-checked</code></td>
+            <td>Checkboxes, radios, switches, menuitemcheckbox/radio</td>
+            <td>Form-shaped controls with binary or tri-state values. Also valid: <code>aria-checked="mixed"</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout warn">
+        <h3>The trap: <code>aria-pressed</code> on a link</h3>
+        <p>Links navigate. They don't have on/off state. If your "thing" is stateful, it should be a button (<code>&lt;button&gt;</code> or <code>role="button"</code>), not an anchor. Putting <code>aria-pressed</code> on an <code>&lt;a&gt;</code> is a smell that the markup is wrong, not the ARIA.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>The "I clicked it but didn't hear the new state" quirk</h2>
+      <p>If you focus the fixed button, you hear "Mute, toggle button, not pressed." Click it. The visual updates. The attribute flips. But many screen readers <strong>don't announce the new state out loud while the button stays focused</strong>. Tab away and back, and you'll hear the updated state. This is platform behavior, not a markup bug.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Screen reader / browser</th>
+            <th>Announces state change while focused?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>VoiceOver + Safari (Mac)</td>
+            <td>No (re-focus to hear it)</td>
+          </tr>
+          <tr>
+            <td>VoiceOver + Chrome (Mac)</td>
+            <td>Sometimes, version-dependent</td>
+          </tr>
+          <tr>
+            <td>NVDA + Firefox or Chrome</td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>JAWS + Chrome</td>
+            <td>Yes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Don't try to "fix" it with a live region</h3>
+      <p>The temptation is to add a hidden <code>role="status"</code> region and announce "Muted" / "Unmuted" on every click. Resist it. Screen readers that already announce the change correctly will now double-announce. The plain <code>aria-pressed</code> markup is the right answer; the gap is in the screen reader, not the page.</p>
+
+      <div class="callout">
+        <p><strong>Where this matters in audits:</strong> a sighted developer testing with a mouse will see the visual flip and assume everything works. A blind user with VoiceOver clicks the button and gets silence. Always test both: click while focused, and tab away and back, on at least two screen readers.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>What about a switch?</h2>
+      <p>A switch is its own role: <code>role="switch"</code>. It uses <code>aria-checked</code> (not <code>aria-pressed</code>) and announces as "switch, on" or "switch, off" instead of "pressed/not pressed." Use it for things that feel binary like a hardware switch — dark mode, notifications on/off — when that mental model is more accurate than a toggle button.</p>
+    </section>
+
+    <details class="notes">
+      <summary>Presenter notes</summary>
+      <p><strong>Live run order:</strong> VoiceOver on. Tab to the broken Mute button. Hear "Mute, button." Click. Hear "Unmute, button." Then tab to the fixed button. Hear "Mute, toggle button, not pressed." Click. Hear "Mute, toggle button, pressed."</p>
+      <p><strong>The teaching moment:</strong> in the broken version the announcement only tells you what will happen if you click. In the fixed version it also tells you what state you're in <em>right now</em>. That's the point of a state attribute.</p>
+      <p><strong>Anticipated question:</strong> "Can I keep the label change AND add aria-pressed?" — You can, and some teams prefer it for low-vision users. Just be aware that screen readers may double-announce. Pick one source of truth and commit.</p>
+      <p><strong>Scott O'Hara reference:</strong> his <a href="https://www.scottohara.me/blog/2018/08/03/aria-pressed-state.html">aria-pressed deep dive</a> is the canonical write-up. Mention it on stream — viewers will want to bookmark it.</p>
+    </details>
+
+    <p><a href="tablist.html">Next: aria-selected on a tablist →</a></p>
+  </main>
+
+  <footer class="site">
+    <p><a href="index.html">← Back to all demos</a></p>
+  </footer>
+
+  <script>
+    // Broken version — swaps label only
+    const broken = document.getElementById('mute-broken');
+    const hearBroken = document.getElementById('hear-broken');
+    broken.addEventListener('click', () => {
+      const isMuted = broken.textContent === 'Unmute';
+      broken.textContent = isMuted ? 'Mute' : 'Unmute';
+      hearBroken.textContent = isMuted ? '"Mute, button"' : '"Unmute, button"';
+    });
+
+    // Fixed version — single label, aria-pressed flips
+    const fixed = document.getElementById('mute-fixed');
+    const hearFixed = document.getElementById('hear-fixed');
+    fixed.addEventListener('click', () => {
+      const pressed = fixed.getAttribute('aria-pressed') === 'true';
+      fixed.setAttribute('aria-pressed', String(!pressed));
+      hearFixed.textContent = pressed
+        ? '"Mute, toggle button, not pressed"'
+        : '"Mute, toggle button, pressed"';
+    });
+  </script>
+</body>
+</html>

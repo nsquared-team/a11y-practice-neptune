@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARIA States and Properties — AAArdvark Livestream Demos</title>
+  <link rel="stylesheet" href="prism.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="prism.min.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site">
+    <div class="wrap">
+      <h1><a href="index.html">ARIA States &amp; Properties Demos</a></h1>
+      <nav class="site" aria-label="Demo pages">
+        <ul>
+          <li><a href="index.html" aria-current="page">Intro</a></li>
+          <li><a href="disclosure.html">Disclosure</a></li>
+          <li><a href="toggle-button.html">Toggle button</a></li>
+          <li><a href="tablist.html">Tablist</a></li>
+          <li><a href="current.html">Current</a></li>
+          <li><a href="form.html">Form</a></li>
+          <li><a href="disabled.html">Disabled</a></li>
+          <li><a href="debug.html">Debugging</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <span class="series-tag">ARIA Deep Dive · Part 3</span>
+      <h1>ARIA States and Properties in Action</h1>
+      <p class="subtitle">AAArdvark Livestream · May 6, 2026 · Hosted by Natalie MacLees</p>
+    </div>
+
+    <section class="card">
+      <h2>What this stream is about</h2>
+      <p>Your menu button has <code>aria-expanded="false"</code> in the markup. A user opens it. Your JavaScript never updates the attribute. The screen reader keeps announcing "collapsed" while the user navigates through the open menu items. This is the single most common ARIA bug in the wild, and it is entirely a JavaScript problem, not a markup problem.</p>
+      <p>Welcome back to the ARIA Deep Dive series. Part 1 covered the rules of ARIA, roles, states, and properties. Part 2 went deep on live regions. This week is about the attributes that change over time, and whose job it is to keep them accurate.</p>
+    </section>
+
+    <section class="card">
+      <h2>What we'll cover</h2>
+      <ul class="feature-list">
+        <li>The difference between ARIA states and properties, and why it matters in practice</li>
+        <li><code>aria-expanded</code> for disclosures, menus, and comboboxes</li>
+        <li><code>aria-pressed</code> vs <code>aria-selected</code> vs <code>aria-checked</code> — and which one belongs where</li>
+        <li><code>aria-current</code> for navigation, breadcrumbs, and step indicators</li>
+        <li><code>aria-invalid</code>, <code>aria-required</code>, and <code>aria-describedby</code> in forms that actually announce their errors</li>
+        <li><code>aria-disabled</code> vs the native <code>disabled</code> attribute, and the focusability trap</li>
+        <li>The classic stale-state bug, and a checklist to keep it out of your code</li>
+      </ul>
+      <p>Familiarity with HTML and JavaScript is helpful. Part 1 and Part 2 are good primers but not required.</p>
+    </section>
+
+    <section>
+      <h2>Demos</h2>
+      <p>Each demo page shows a broken pattern next to a fixed one so you can hear the difference with a screen reader running.</p>
+      <div class="page-grid">
+        <a class="page-card" href="disclosure.html">
+          <span class="num">Demo 1</span>
+          <h3>aria-expanded on a disclosure</h3>
+          <p>The classic FAQ-style toggle. Three lines of JavaScript separate "broken" from "fixed."</p>
+        </a>
+        <a class="page-card" href="toggle-button.html">
+          <span class="num">Demo 2</span>
+          <h3>aria-pressed on a toggle button</h3>
+          <p>Mute, bold, pin to top. Why "change the label" is the wrong fix and aria-pressed is the right one.</p>
+        </a>
+        <a class="page-card" href="tablist.html">
+          <span class="num">Demo 3</span>
+          <h3>aria-selected on a tablist</h3>
+          <p>A three-tab widget. Where selected fits in the checked/pressed/selected family.</p>
+        </a>
+        <a class="page-card" href="current.html">
+          <span class="num">Demo 4</span>
+          <h3>aria-current for wayfinding</h3>
+          <p>Navigation, breadcrumbs, step wizards. One attribute, five values, very high impact.</p>
+        </a>
+        <a class="page-card" href="form.html">
+          <span class="num">Demo 5</span>
+          <h3>aria-invalid, required, describedby</h3>
+          <p>A signup form that announces its errors instead of hiding them in the visual layer.</p>
+        </a>
+        <a class="page-card" href="disabled.html">
+          <span class="num">Section 3</span>
+          <h3>aria-disabled vs disabled</h3>
+          <p>The focusability trap. Why aria-disabled doesn't actually stop clicks, and when to use it anyway.</p>
+        </a>
+        <a class="page-card" href="debug.html">
+          <span class="num">Section 4</span>
+          <h3>The stale-state bug</h3>
+          <p>A debugging checklist plus a broken widget you can fix live.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Key takeaways</h2>
+      <ol>
+        <li><strong>The attribute is a promise.</strong> If the UI changes and the attribute doesn't, you broke it.</li>
+        <li><strong>Each state attribute has a specific home.</strong> <code>aria-pressed</code> on toggle buttons, <code>aria-selected</code> on tabs and listboxes, <code>aria-checked</code> on checkbox-shaped controls. Don't mix them up.</li>
+        <li><strong>Native HTML beats ARIA when it fits.</strong> <code>disabled</code>, <code>required</code>, <code>&lt;details&gt;</code>. Reach for ARIA when the native attribute doesn't apply to your widget.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes">MDN: ARIA states and properties reference</a></li>
+        <li><a href="https://www.w3.org/WAI/ARIA/apg/">W3C: ARIA Authoring Practices Guide</a></li>
+        <li><a href="https://www.scottohara.me/blog/2018/08/03/aria-pressed-state.html">Scott O'Hara: aria-pressed</a></li>
+        <li><a href="https://www.scottohara.me/blog/2021/05/28/disabled-ish.html">Scott O'Hara: disabled vs aria-disabled</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site">
+    <p>Demo site for the AAArdvark livestream on May 6, 2026. Source markup is visible on each page.</p>
+  </footer>
+</body>
+</html>

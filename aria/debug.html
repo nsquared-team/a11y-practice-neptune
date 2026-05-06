@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Debugging Stale State — ARIA States and Properties Demos</title>
+  <link rel="stylesheet" href="prism.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="prism.min.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site">
+    <div class="wrap">
+      <h1><a href="index.html">ARIA States &amp; Properties Demos</a></h1>
+      <nav class="site" aria-label="Demo pages">
+        <ul>
+          <li><a href="index.html">Intro</a></li>
+          <li><a href="disclosure.html">Disclosure</a></li>
+          <li><a href="toggle-button.html">Toggle button</a></li>
+          <li><a href="tablist.html">Tablist</a></li>
+          <li><a href="current.html">Current</a></li>
+          <li><a href="form.html">Form</a></li>
+          <li><a href="disabled.html">Disabled</a></li>
+          <li><a href="debug.html" aria-current="page">Debugging</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="page-title">The stale-state bug, and how to kill it</h1>
+    <p class="page-subtitle">Every ARIA state bug in the wild is a version of "the JS updated the UI but forgot to update the attribute." Here's a checklist.</p>
+
+    <section class="card">
+      <h2>The five-point checklist</h2>
+      <ol class="checklist">
+        <li><strong>Make the attribute the single source of truth.</strong> Don't track state in a separate variable or CSS class and hope they stay in sync. Read from the attribute, flip the attribute, let CSS react via <code>[aria-expanded="true"]</code> selectors.</li>
+        <li><strong>Use one toggle function for any ARIA state attribute.</strong> Scattered click handlers each twiddling their own attributes are how stale states sneak in. One function, one place to audit.</li>
+        <li><strong>Pair state changes with an announcement when it matters.</strong> The attribute flip handles "what does this control say right now." A live region handles "something just happened." Both, when both apply.</li>
+        <li><strong>Check on focus return, not just on click.</strong> If a fetch is in flight and the user tabs away, make sure the attribute is correct when they come back. State should reflect reality at the moment focus arrives.</li>
+        <li><strong>Test with the keyboard and a screen reader, not just a mouse and your eyeballs.</strong> 90% of stale-state bugs are invisible to a sighted, mouse-only developer. Tab through your widget after every state change. Does it announce what you expect?</li>
+      </ol>
+    </section>
+
+    <h2>Three subtly broken widgets to debug live</h2>
+    <p>Each of these looks fine to a sighted, mouse-using developer. Each one breaks for someone using a screen reader. Open DevTools, click around, and find the bug.</p>
+
+    <!-- BUG 1: off-by-one -->
+    <section class="card">
+      <h3>Bug 1: the off-by-one disclosure</h3>
+      <p>This disclosure flips its <code>aria-expanded</code> on every click. But the visual and the announcement are out of sync by one click. Try it.</p>
+      <button id="bug1-trigger" class="disclosure-trigger" aria-expanded="false" aria-controls="bug1-panel">
+        <span>Order details</span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </button>
+      <div id="bug1-panel" class="disclosure-panel" hidden>
+        <p>Order #4821 · 3 items · $89.40 · Shipped Mar 14.</p>
+      </div>
+      <div class="dom-state" aria-hidden="true">
+        <span class="label">aria-expanded</span>
+        <span id="bug1-state">false</span>
+      </div>
+      <div class="button-row">
+        <button class="small secondary" id="bug1-show-fix" type="button">Show the bug</button>
+        <button class="small secondary" id="bug1-apply-fix" type="button">Apply the fix</button>
+      </div>
+      <div id="bug1-explanation" class="callout warn" hidden>
+        <h3>The bug</h3>
+        <p>The handler reads <code>aria-expanded</code> first, then sets it to that <em>same</em> value (without flipping), then toggles the panel separately. So the panel opens but the attribute lags one click behind.</p>
+        <pre><code class="language-javascript">// Bug
+trigger.addEventListener('click', () =&gt; {
+  const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+  trigger.setAttribute('aria-expanded', String(isOpen));  // ← didn't flip!
+  panel.hidden = isOpen;
+});</code></pre>
+      </div>
+      <div id="bug1-fix-note" class="callout success" hidden>
+        <h3>Fixed</h3>
+        <p>One character changes the world: <code>!isOpen</code> instead of <code>isOpen</code>. Click it now — attribute and panel are in sync.</p>
+      </div>
+    </section>
+
+    <!-- BUG 2: class-driven attribute lag -->
+    <section class="card">
+      <h3>Bug 2: the CSS class as source of truth</h3>
+      <p>This toggle button reflects "favorite" state with a <code>.is-favorited</code> class. The <code>aria-pressed</code> attribute is supposedly synced from the class, but the sync function gets called <em>before</em> the class flips. Watch the order.</p>
+      <button id="bug2-btn" class="toggle-btn" aria-pressed="false">★ Favorite</button>
+      <div class="dom-state" aria-hidden="true">
+        <span class="label">aria-pressed / .is-favorited</span>
+        <span id="bug2-state">aria-pressed="false" / class missing</span>
+      </div>
+      <div class="button-row">
+        <button class="small secondary" id="bug2-show-fix" type="button">Show the bug</button>
+        <button class="small secondary" id="bug2-apply-fix" type="button">Apply the fix</button>
+      </div>
+      <div id="bug2-explanation" class="callout warn" hidden>
+        <h3>The bug</h3>
+        <p>Two sources of truth (class + attribute), and the sync runs in the wrong order, so the attribute always reflects the <em>previous</em> state.</p>
+        <pre><code class="language-javascript">// Bug
+btn.addEventListener('click', () =&gt; {
+  syncAriaFromClass();                    // reads OLD class
+  btn.classList.toggle('is-favorited');   // flips AFTER the read
+});</code></pre>
+      </div>
+      <div id="bug2-fix-note" class="callout success" hidden>
+        <h3>Fix</h3>
+        <p>Don't have two sources of truth. Drive everything from the attribute. CSS hangs off <code>[aria-pressed="true"]</code>; the class is gone.</p>
+        <pre><code class="language-javascript">// Fixed
+btn.addEventListener('click', () =&gt; {
+  const pressed = btn.getAttribute('aria-pressed') === 'true';
+  btn.setAttribute('aria-pressed', String(!pressed));
+});</code></pre>
+        <pre><code class="language-css">.toggle-btn[aria-pressed="true"] { background: #1d4ed8; color: white; }</code></pre>
+      </div>
+    </section>
+
+    <!-- BUG 3: async race -->
+    <section class="card">
+      <h3>Bug 3: the async race</h3>
+      <p>This "Saved / Unsaved" button optimistically flips on click, then fires a fake save request. If you click twice in quick succession, the responses come back out of order and the attribute lands on the wrong value. Try clicking it 3-4 times fast.</p>
+      <button id="bug3-btn" class="toggle-btn" aria-pressed="false">Save for later</button>
+      <div class="dom-state" aria-hidden="true">
+        <span class="label">Latest server response</span>
+        <span id="bug3-log">(none yet)</span>
+      </div>
+      <div class="button-row">
+        <button class="small secondary" id="bug3-show-fix" type="button">Show the bug</button>
+        <button class="small secondary" id="bug3-apply-fix" type="button">Apply the fix</button>
+      </div>
+      <div id="bug3-explanation" class="callout warn" hidden>
+        <h3>The bug</h3>
+        <p>Each click fires its own fake request. Whichever resolves last "wins" the attribute, even if the user has clicked again since. The user sees their final action, then watches it un-do itself.</p>
+      </div>
+      <div id="bug3-fix-note" class="callout success" hidden>
+        <h3>Fix</h3>
+        <p>Track a request token. Only apply a response if it matches the latest user action.</p>
+        <pre><code class="language-javascript">let latest = 0;
+
+btn.addEventListener('click', async () =&gt; {
+  const myToken = ++latest;
+  const desired = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', String(desired));   // optimistic flip
+  const result = await fakeSave(desired);
+  if (myToken !== latest) return;                      // a newer click already won
+  btn.setAttribute('aria-pressed', String(result));    // confirm or correct
+});</code></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>How to spot stale state in code review</h2>
+      <ul>
+        <li>A handler that toggles a class but never an attribute. Suspicious.</li>
+        <li>A handler that sets an attribute to a hardcoded value (<code>setAttribute('aria-expanded', 'true')</code> with no read-flip-write logic). Often misses the close case.</li>
+        <li>A state variable in JS (<code>this.isOpen</code>) and an attribute that are both written separately. Two sources, eventual drift.</li>
+        <li>Async work that updates state without checking whether the user has acted again.</li>
+        <li>State changes wrapped in a click handler with no equivalent path for keyboard activation. (If you've already used <code>&lt;button&gt;</code>, you're fine. If you've role-button'd a div, you need to handle Enter and Space yourself.)</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Spotting stale state on live pages</h2>
+      <p>Visual Mode is useful for the manual-testing pass where bugs like this surface. When you find a stale-state issue (or any other accessibility problem), recording it is fast: Visual Mode captures a screenshot and the relevant code snippet for you, so the handoff to whoever's fixing it is one click instead of fifteen minutes of writing it up.</p>
+    </section>
+
+    <details class="notes">
+      <summary>Presenter notes</summary>
+      <p><strong>Live run order:</strong> open Bug 1. Click the trigger with VoiceOver on. Visual: panel opens. Audio: VoiceOver says "collapsed." Click "Show the bug" to reveal the explanation. Click "Apply the fix." Click the trigger again — now everything is in sync.</p>
+      <p><strong>Pacing:</strong> spend most of the time on Bug 1 (it's the most common pattern). Bug 2 in passing if time allows, Bug 3 only if there's strong interest in async patterns. Keep the checklist visible when wrapping.</p>
+      <p><strong>The takeaway you want them to remember:</strong> "If your UI has changed but the attribute hasn't, you broke a promise to the screen reader. The fix is always one of: read-flip-write, single source of truth, or check what's stale on focus return."</p>
+      <p><strong>Wrap into the next stream tease:</strong> "That closes the ARIA Deep Dive. Next time we're picking something timely for GAAD week — drop a comment with what you'd like to see."</p>
+    </details>
+
+    <p><a href="index.html">← Back to all demos</a></p>
+  </main>
+
+  <footer class="site">
+    <p><a href="index.html">← Back to all demos</a></p>
+  </footer>
+
+  <script>
+    // ====== BUG 1: off-by-one disclosure ======
+    const bug1Trigger = document.getElementById('bug1-trigger');
+    const bug1Panel = document.getElementById('bug1-panel');
+    const bug1State = document.getElementById('bug1-state');
+    let bug1Fixed = false;
+
+    bug1Trigger.addEventListener('click', () => {
+      const isOpen = bug1Trigger.getAttribute('aria-expanded') === 'true';
+      if (bug1Fixed) {
+        bug1Trigger.setAttribute('aria-expanded', String(!isOpen));
+        bug1Panel.hidden = isOpen;
+      } else {
+        // The bug: sets attribute to its CURRENT value (no flip), but toggles panel
+        bug1Trigger.setAttribute('aria-expanded', String(isOpen));
+        bug1Panel.hidden = isOpen;
+      }
+      bug1State.textContent = bug1Trigger.getAttribute('aria-expanded');
+    });
+
+    document.getElementById('bug1-show-fix').addEventListener('click', () => {
+      document.getElementById('bug1-explanation').hidden = false;
+    });
+    document.getElementById('bug1-apply-fix').addEventListener('click', () => {
+      bug1Fixed = true;
+      document.getElementById('bug1-fix-note').hidden = false;
+    });
+
+    // ====== BUG 2: class-driven aria-pressed sync, wrong order ======
+    const bug2Btn = document.getElementById('bug2-btn');
+    const bug2State = document.getElementById('bug2-state');
+    let bug2Fixed = false;
+
+    function bug2SyncAriaFromClass() {
+      const hasClass = bug2Btn.classList.contains('is-favorited');
+      bug2Btn.setAttribute('aria-pressed', String(hasClass));
+    }
+
+    function bug2UpdateLabel() {
+      const hasClass = bug2Btn.classList.contains('is-favorited');
+      const ariaVal = bug2Btn.getAttribute('aria-pressed');
+      bug2State.textContent = `aria-pressed="${ariaVal}" / class ${hasClass ? 'present' : 'missing'}`;
+    }
+
+    bug2Btn.addEventListener('click', () => {
+      if (bug2Fixed) {
+        // Fixed: attribute is the source of truth, no class involved
+        const pressed = bug2Btn.getAttribute('aria-pressed') === 'true';
+        bug2Btn.setAttribute('aria-pressed', String(!pressed));
+      } else {
+        // Bug: sync runs BEFORE the class flips, so aria-pressed lags
+        bug2SyncAriaFromClass();
+        bug2Btn.classList.toggle('is-favorited');
+      }
+      bug2UpdateLabel();
+    });
+
+    document.getElementById('bug2-show-fix').addEventListener('click', () => {
+      document.getElementById('bug2-explanation').hidden = false;
+    });
+    document.getElementById('bug2-apply-fix').addEventListener('click', () => {
+      bug2Fixed = true;
+      // Reset to a clean state
+      bug2Btn.classList.remove('is-favorited');
+      bug2Btn.setAttribute('aria-pressed', 'false');
+      bug2UpdateLabel();
+      document.getElementById('bug2-fix-note').hidden = false;
+    });
+
+    // ====== BUG 3: async race ======
+    const bug3Btn = document.getElementById('bug3-btn');
+    const bug3Log = document.getElementById('bug3-log');
+    let bug3Fixed = false;
+    let bug3Latest = 0;
+
+    function fakeSave(desired) {
+      // Random delay 200–800ms so out-of-order arrivals are likely
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(desired), 200 + Math.random() * 600);
+      });
+    }
+
+    bug3Btn.addEventListener('click', async () => {
+      const desired = bug3Btn.getAttribute('aria-pressed') !== 'true';
+      bug3Btn.setAttribute('aria-pressed', String(desired));   // optimistic flip
+      const myToken = ++bug3Latest;
+      const result = await fakeSave(desired);
+      if (bug3Fixed && myToken !== bug3Latest) {
+        bug3Log.textContent = `ignored stale response: ${result}`;
+        return;
+      }
+      bug3Btn.setAttribute('aria-pressed', String(result));
+      bug3Log.textContent = `applied: ${result}`;
+    });
+
+    document.getElementById('bug3-show-fix').addEventListener('click', () => {
+      document.getElementById('bug3-explanation').hidden = false;
+    });
+    document.getElementById('bug3-apply-fix').addEventListener('click', () => {
+      bug3Fixed = true;
+      document.getElementById('bug3-fix-note').hidden = false;
+    });
+  </script>
+
+  <style>
+    /* Keep the visual flip working for bug 2 even when the class is the (wrong) source of truth */
+    .toggle-btn.is-favorited {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+  </style>
+</body>
+</html>

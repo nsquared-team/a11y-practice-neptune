@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aria-disabled vs disabled — ARIA States and Properties Demos</title>
+  <link rel="stylesheet" href="prism.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="prism.min.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site">
+    <div class="wrap">
+      <h1><a href="index.html">ARIA States &amp; Properties Demos</a></h1>
+      <nav class="site" aria-label="Demo pages">
+        <ul>
+          <li><a href="index.html">Intro</a></li>
+          <li><a href="disclosure.html">Disclosure</a></li>
+          <li><a href="toggle-button.html">Toggle button</a></li>
+          <li><a href="tablist.html">Tablist</a></li>
+          <li><a href="current.html">Current</a></li>
+          <li><a href="form.html">Form</a></li>
+          <li><a href="disabled.html" aria-current="page">Disabled</a></li>
+          <li><a href="debug.html">Debugging</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="page-title">aria-disabled vs disabled, and the focusability trap</h1>
+    <p class="page-subtitle">They look the same. They don't behave the same. One of them won't actually stop a click.</p>
+
+    <p>Tab through each example. Try clicking. Watch what each version does.</p>
+
+    <div class="demo-grid">
+      <!-- NATIVE DISABLED -->
+      <div class="demo-card">
+        <span class="demo-label" style="background: var(--color-info-bg); color: var(--color-primary);">Native</span>
+        <h3>Native <code>disabled</code></h3>
+        <p>Browser handles everything. The button is removed from the tab order. Clicks do nothing. Screen readers announce "dimmed" or "unavailable."</p>
+        <button id="btn-native" type="button" disabled>Submit order</button>
+        <p class="status-line" id="status-native">Try tabbing — you'll skip right past it.</p>
+      </div>
+
+      <!-- ARIA-DISABLED, BROKEN -->
+      <div class="demo-card broken">
+        <span class="demo-label broken">Trap</span>
+        <h3><code>aria-disabled</code> with no handler protection</h3>
+        <p>The button looks disabled and announces as disabled. <strong>It still receives clicks.</strong> Many developers stop here and ship a bug.</p>
+        <button id="btn-aria-broken" type="button" aria-disabled="true">Submit order</button>
+        <p class="status-line" id="status-aria-broken">Click it. Watch what happens.</p>
+      </div>
+
+      <!-- ARIA-DISABLED, FIXED -->
+      <div class="demo-card fixed">
+        <span class="demo-label fixed">Right</span>
+        <h3><code>aria-disabled</code> with the click bailed out</h3>
+        <p>Same announcement. Same look. The handler bails when <code>aria-disabled</code> is <code>true</code>. <code>aria-describedby</code> tells the user <em>why</em> it's disabled.</p>
+        <button id="btn-aria-fixed" type="button" aria-disabled="true"
+                aria-describedby="why-disabled">Submit order</button>
+        <p id="why-disabled" class="help-text">Add at least one item to your cart first.</p>
+        <p class="status-line" id="status-aria-fixed">Tab to it. Try clicking. Read the help text.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>The behavior side-by-side</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Behavior</th>
+            <th>Native <code>disabled</code></th>
+            <th><code>aria-disabled="true"</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>In the tab order?</td>
+            <td>No (skipped)</td>
+            <td><strong>Yes (still focusable)</strong></td>
+          </tr>
+          <tr>
+            <td>Clicks fire?</td>
+            <td>No</td>
+            <td><strong>Yes (you have to bail manually)</strong></td>
+          </tr>
+          <tr>
+            <td>Form submits include the value?</td>
+            <td>No</td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>Screen reader announcement</td>
+            <td>"Dimmed" / "unavailable"</td>
+            <td>"Dimmed" / "unavailable"</td>
+          </tr>
+          <tr>
+            <td>Works on custom widgets (<code>div role="button"</code>)?</td>
+            <td>No (only native form controls)</td>
+            <td>Yes</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Why use <code>aria-disabled</code> ever?</h2>
+
+      <h3>1. Discoverability for keyboard users</h3>
+      <p>Native <code>disabled</code> elements are skipped in the tab order. A keyboard-only user might never know the control exists, let alone why it's currently unavailable. <code>aria-disabled</code> keeps the control reachable so the user can find it, focus it, and read the explanation.</p>
+
+      <h3>2. Explaining the "why"</h3>
+      <p>Pair <code>aria-disabled</code> with <code>aria-describedby</code> pointing at help text: "Add an item to your cart first." Now the user knows what's blocking them. Native <code>disabled</code> can't carry that context as easily because the control isn't focusable.</p>
+
+      <h3>3. Custom widgets that don't support native disabled</h3>
+      <p><code>&lt;div role="button"&gt;</code> can't take <code>disabled</code>. Same for any non-form-control widget you've built with ARIA roles. <code>aria-disabled</code> is the only option.</p>
+    </section>
+
+    <section class="card">
+      <h2>The pattern, in JavaScript</h2>
+      <pre><code class="language-javascript">button.addEventListener('click', (e) =&gt; {
+  if (button.getAttribute('aria-disabled') === 'true') {
+    e.preventDefault();   // for &lt;a&gt; or form submit
+    return;               // bail out before the real work
+  }
+  // …actual click logic…
+});</code></pre>
+      <p>Same idea for keyboard handlers if you've added Enter/Space activation on a non-button element. Always check the state first, bail if disabled.</p>
+      <div class="callout warn">
+        <h3>The trap, in one sentence</h3>
+        <p><code>aria-disabled</code> announces the state. It doesn't enforce it. If you don't bail in your handler, your "disabled" button is still wired up and clickable.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Honorable mention: <code>aria-readonly</code> vs <code>readonly</code></h2>
+      <p>Same split. Native <code>readonly</code> on inputs prevents editing while keeping the field focusable and form-submittable. <code>aria-readonly</code> is the ARIA equivalent for custom editable widgets that don't take the native attribute (e.g., a contenteditable region with <code>role="textbox"</code>).</p>
+    </section>
+
+    <details class="notes">
+      <summary>Presenter notes</summary>
+      <p><strong>Live run order:</strong> Tab through all three buttons with VoiceOver on. The native disabled one — focus skips it entirely, you go from the previous control straight to the next focusable thing. The two <code>aria-disabled</code> buttons get focus, both announce as disabled. Click the trap one — watch the status line update (the click went through). Click the fixed one — nothing happens, but if you tab to its describedby help text it explains why.</p>
+      <p><strong>The teaching beat:</strong> "Native <code>disabled</code> is doing three jobs: announce, skip, prevent. <code>aria-disabled</code> only does the first one. The other two are your problem."</p>
+      <p><strong>Anticipated question:</strong> "Which should I default to?" — Native <code>disabled</code> on form controls when you want it gone. <code>aria-disabled</code> when you want it discoverable with an explanation, or when the element doesn't support <code>disabled</code> natively. Both are valid; they answer different design questions.</p>
+      <p><strong>Anticipated question:</strong> "What about <code>pointer-events: none</code>?" — Trap. It hides the control from mouse clicks but doesn't tell assistive tech anything. And keyboard users can still activate it. Don't reach for it as a "disable" mechanism.</p>
+    </details>
+
+    <p><a href="debug.html">Next: the stale-state bug →</a></p>
+  </main>
+
+  <footer class="site">
+    <p><a href="index.html">← Back to all demos</a></p>
+  </footer>
+
+  <script>
+    // Native disabled — wire up a click handler that does nothing visible
+    // (the button won't fire it because the browser blocks it)
+    document.getElementById('btn-native').addEventListener('click', () => {
+      document.getElementById('status-native').textContent = 'Order submitted (you should never see this).';
+    });
+
+    // aria-disabled trap — no bail-out, click goes through
+    document.getElementById('btn-aria-broken').addEventListener('click', () => {
+      document.getElementById('status-aria-broken').textContent =
+        'Order submitted! (Bug — the button is supposed to be disabled.)';
+    });
+
+    // aria-disabled done right — bail when disabled
+    const fixedBtn = document.getElementById('btn-aria-fixed');
+    fixedBtn.addEventListener('click', (e) => {
+      if (fixedBtn.getAttribute('aria-disabled') === 'true') {
+        document.getElementById('status-aria-fixed').textContent =
+          'Click ignored. Button is currently disabled.';
+        return;
+      }
+      document.getElementById('status-aria-fixed').textContent = 'Order submitted.';
+    });
+  </script>
+</body>
+</html>

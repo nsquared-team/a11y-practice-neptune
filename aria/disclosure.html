@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disclosure — ARIA States and Properties Demos</title>
+  <link rel="stylesheet" href="prism.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="prism.min.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site">
+    <div class="wrap">
+      <h1><a href="index.html">ARIA States &amp; Properties Demos</a></h1>
+      <nav class="site" aria-label="Demo pages">
+        <ul>
+          <li><a href="index.html">Intro</a></li>
+          <li><a href="disclosure.html" aria-current="page">Disclosure</a></li>
+          <li><a href="toggle-button.html">Toggle button</a></li>
+          <li><a href="tablist.html">Tablist</a></li>
+          <li><a href="current.html">Current</a></li>
+          <li><a href="form.html">Form</a></li>
+          <li><a href="disabled.html">Disabled</a></li>
+          <li><a href="debug.html">Debugging</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="page-title">Demo 1: aria-expanded on a disclosure</h1>
+    <p class="page-subtitle">A "Show more" toggle. Visually it works fine. Does the screen reader know it's open?</p>
+
+    <p>Click each button. Watch the panel appear. Then turn on a screen reader and tab back to the button — listen for what it says.</p>
+
+    <div class="demo-grid">
+      <!-- BROKEN VERSION -->
+      <div class="demo-card broken">
+        <span class="demo-label broken">Broken</span>
+        <h3>Hard-coded <code>aria-expanded="false"</code></h3>
+        <p>The panel toggles visually, but the attribute never changes. The screen reader announces "collapsed" forever.</p>
+
+        <button id="trigger-broken" class="disclosure-trigger" aria-expanded="false" aria-controls="panel-broken">
+          <span>Shipping policy</span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </button>
+        <div id="panel-broken" class="disclosure-panel" hidden>
+          <p>Orders ship within 2 business days. Free shipping on orders over $50.</p>
+        </div>
+
+        <div class="dom-state" aria-hidden="true">
+          <span class="label">Live attribute value</span>
+          <span id="state-broken">aria-expanded="false"</span>
+        </div>
+      </div>
+
+      <!-- FIXED VERSION -->
+      <div class="demo-card fixed">
+        <span class="demo-label fixed">Fixed</span>
+        <h3>Read, flip, set</h3>
+        <p>On click, we read the current attribute, flip it, and set it. Screen reader announcement matches the visual state.</p>
+
+        <button id="trigger-fixed" class="disclosure-trigger" aria-expanded="false" aria-controls="panel-fixed">
+          <span>Shipping policy</span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </button>
+        <div id="panel-fixed" class="disclosure-panel" hidden>
+          <p>Orders ship within 2 business days. Free shipping on orders over $50.</p>
+        </div>
+
+        <div class="dom-state" aria-hidden="true">
+          <span class="label">Live attribute value</span>
+          <span id="state-fixed">aria-expanded="false"</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>The code difference</h2>
+      <p>Three lines of JavaScript. That's the whole fix.</p>
+      <pre><code class="language-javascript">// Broken — toggles the panel only
+trigger.addEventListener('click', () =&gt; {
+  panel.hidden = !panel.hidden;
+});
+
+// Fixed — flips the attribute too
+trigger.addEventListener('click', () =&gt; {
+  const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+  trigger.setAttribute('aria-expanded', String(!isOpen));
+  panel.hidden = isOpen;
+});</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>The two questions developers always get wrong</h2>
+
+      <h3>1. Does <code>aria-expanded</code> go on the trigger or the panel?</h3>
+      <p>On the <strong>trigger</strong>. Always. The button is what the screen reader user is interacting with — it has to describe its own state. Putting <code>aria-expanded</code> on the panel is one of the most common mistakes in audits.</p>
+
+      <h3>2. What about <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code>?</h3>
+      <p>If a native element does the job, use it. <code>&lt;details&gt;</code> handles open/close state, keyboard activation, and screen reader announcement for free. Reach for <code>aria-expanded</code> when you need a richer trigger (custom styling, an icon button, or a menu/combobox).</p>
+    </section>
+
+    <section class="card">
+      <h2>The native version, for comparison</h2>
+      <p>Same content, no JavaScript, no <code>aria-expanded</code>. The browser does all the work.</p>
+
+      <details class="native-details">
+        <summary>Shipping policy</summary>
+        <p>Orders ship within 2 business days. Free shipping on orders over $50.</p>
+      </details>
+
+      <div class="dom-state" aria-hidden="true">
+        <span class="label">Live attribute value</span>
+        <span id="state-native">open attribute absent (closed)</span>
+      </div>
+
+      <h3>The whole thing</h3>
+      <pre><code class="language-markup">&lt;details&gt;
+  &lt;summary&gt;Shipping policy&lt;/summary&gt;
+  &lt;p&gt;Orders ship within 2 business days. Free shipping on orders over $50.&lt;/p&gt;
+&lt;/details&gt;</code></pre>
+
+      <p>That's it. No script. The browser handles:</p>
+      <ul>
+        <li>Toggling open/closed on click and on Enter or Space</li>
+        <li>Adding the <code>open</code> attribute when expanded, removing it when collapsed</li>
+        <li>Hiding and showing the panel content</li>
+        <li>Telling assistive tech the current state — VoiceOver announces "Shipping policy, summary, collapsed" / "expanded"</li>
+      </ul>
+
+      <div class="callout">
+        <p><strong>The rule of thumb:</strong> if a native HTML element does the job, use it. Reach for <code>aria-expanded</code> on a custom button when you need a richer trigger (an icon-only button, a navigation menu trigger, a combobox), not because <code>&lt;details&gt;</code> wasn't fancy enough.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>The same attribute, three patterns</h2>
+      <p><code>aria-expanded</code> is one of the most reusable state attributes. Same rules apply across all three:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Widget</th>
+            <th>Goes on</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Disclosure / "Show more" / FAQ accordion</td>
+            <td>The button</td>
+            <td>The simplest case. <code>true</code> when content is visible, <code>false</code> when hidden.</td>
+          </tr>
+          <tr>
+            <td>Navigation menu trigger</td>
+            <td>The button that opens the menu</td>
+            <td>Same logic. Pair with <code>aria-controls</code> pointing at the menu container.</td>
+          </tr>
+          <tr>
+            <td>Combobox</td>
+            <td>The combobox input (<code>role="combobox"</code>)</td>
+            <td>Reflects whether the suggestion list is open. Also pair with <code>aria-controls</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <details class="notes">
+      <summary>Presenter notes</summary>
+      <p><strong>Live run order:</strong> open VoiceOver, tab to the broken trigger. Click — panel opens visually. Listen: it still says "collapsed." Now tab to the fixed trigger. Click — VoiceOver says "expanded." Click again — "collapsed."</p>
+      <p><strong>DevTools moment:</strong> open the inspector and watch the <code>aria-expanded</code> attribute on each button as you click. The broken one stays at <code>false</code>; the fixed one flips. The DOM-state inspector under each demo also updates so the camera can catch it.</p>
+      <p><strong>Hook callback:</strong> "This is the bug from the opening hook. Three lines of JavaScript away from being right."</p>
+      <p><strong>Anticipated question:</strong> "Why not just toggle a class?" — Because a class is for the visual layer. The screen reader doesn't read your CSS. <code>aria-expanded</code> is what tells assistive tech the state.</p>
+    </details>
+
+    <p><a href="toggle-button.html">Next: aria-pressed on a toggle button →</a></p>
+  </main>
+
+  <footer class="site">
+    <p><a href="index.html">← Back to all demos</a></p>
+  </footer>
+
+  <script>
+    function setupDisclosure(triggerId, panelId, stateLabelId, mode) {
+      const trigger = document.getElementById(triggerId);
+      const panel = document.getElementById(panelId);
+      const stateLabel = document.getElementById(stateLabelId);
+
+      function updateLabel() {
+        const value = trigger.getAttribute('aria-expanded');
+        stateLabel.textContent = `aria-expanded="${value}"`;
+      }
+
+      trigger.addEventListener('click', () => {
+        if (mode === 'broken') {
+          // Toggles panel only — never updates aria-expanded
+          panel.hidden = !panel.hidden;
+        } else {
+          const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+          trigger.setAttribute('aria-expanded', String(!isOpen));
+          panel.hidden = isOpen;
+        }
+        updateLabel();
+      });
+
+      updateLabel();
+    }
+
+    setupDisclosure('trigger-broken', 'panel-broken', 'state-broken', 'broken');
+    setupDisclosure('trigger-fixed', 'panel-fixed', 'state-fixed', 'fixed');
+
+    // Native details — live attribute inspector
+    const nativeDetails = document.querySelector('.native-details');
+    const nativeState = document.getElementById('state-native');
+    nativeDetails.addEventListener('toggle', () => {
+      nativeState.textContent = nativeDetails.open
+        ? 'open attribute present (expanded)'
+        : 'open attribute absent (collapsed)';
+    });
+  </script>
+</body>
+</html>

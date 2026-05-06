@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form Validation — ARIA States and Properties Demos</title>
+  <link rel="stylesheet" href="prism.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="prism.min.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site">
+    <div class="wrap">
+      <h1><a href="index.html">ARIA States &amp; Properties Demos</a></h1>
+      <nav class="site" aria-label="Demo pages">
+        <ul>
+          <li><a href="index.html">Intro</a></li>
+          <li><a href="disclosure.html">Disclosure</a></li>
+          <li><a href="toggle-button.html">Toggle button</a></li>
+          <li><a href="tablist.html">Tablist</a></li>
+          <li><a href="current.html">Current</a></li>
+          <li><a href="form.html" aria-current="page">Form</a></li>
+          <li><a href="disabled.html">Disabled</a></li>
+          <li><a href="debug.html">Debugging</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="page-title">Demo 5: aria-invalid, aria-required, aria-describedby</h1>
+    <p class="page-subtitle">A signup form with three fields. Submit it broken, then submit it fixed. Listen for the difference.</p>
+
+    <p>Submit each form with empty or invalid values. Then tab back to a field and listen to what the screen reader says about it.</p>
+
+    <div class="demo-grid">
+      <!-- BROKEN VERSION -->
+      <div class="demo-card broken">
+        <span class="demo-label broken">Broken</span>
+        <h3>Errors visible, not announced</h3>
+        <p>Validation puts red text under the field. The field itself is unchanged from the screen reader's perspective. Users tab back to it and hear "Email, edit text" — no clue it's invalid.</p>
+
+        <form id="form-broken" novalidate>
+          <div class="field">
+            <label for="email-broken">Email address</label>
+            <input type="email" id="email-broken" name="email">
+            <div id="error-email-broken" class="error-message" hidden></div>
+          </div>
+          <div class="field">
+            <label for="pw-broken">Password</label>
+            <input type="password" id="pw-broken" name="password">
+            <div id="error-pw-broken" class="error-message" hidden></div>
+          </div>
+          <div class="field">
+            <label for="confirm-broken">Confirm password</label>
+            <input type="password" id="confirm-broken" name="confirm">
+            <div id="error-confirm-broken" class="error-message" hidden></div>
+          </div>
+          <button type="submit">Sign up</button>
+        </form>
+      </div>
+
+      <!-- FIXED VERSION -->
+      <div class="demo-card fixed">
+        <span class="demo-label fixed">Fixed</span>
+        <h3>States and properties working together</h3>
+        <p><code>aria-required</code> on required fields. <code>aria-invalid</code> flips on validation failure. <code>aria-describedby</code> ties the error message to the input. The field announces its own state.</p>
+
+        <form id="form-fixed" novalidate>
+          <div class="field">
+            <label for="email-fixed">Email address<span class="required-marker" aria-hidden="true">*</span></label>
+            <input type="email" id="email-fixed" name="email"
+                   aria-required="true" aria-describedby="error-email-fixed">
+            <div id="error-email-fixed" class="error-message" hidden></div>
+          </div>
+          <div class="field">
+            <label for="pw-fixed">Password<span class="required-marker" aria-hidden="true">*</span></label>
+            <input type="password" id="pw-fixed" name="password"
+                   aria-required="true" aria-describedby="pw-help-fixed error-pw-fixed">
+            <div id="pw-help-fixed" class="help-text">8 characters or more.</div>
+            <div id="error-pw-fixed" class="error-message" hidden></div>
+          </div>
+          <div class="field">
+            <label for="confirm-fixed">Confirm password<span class="required-marker" aria-hidden="true">*</span></label>
+            <input type="password" id="confirm-fixed" name="confirm"
+                   aria-required="true" aria-describedby="error-confirm-fixed">
+            <div id="error-confirm-fixed" class="error-message" hidden></div>
+          </div>
+          <div id="form-status-fixed" role="status" class="sr-only" aria-live="polite"></div>
+          <button type="submit">Sign up</button>
+        </form>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>The four attributes doing the work</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Type</th>
+            <th>Job</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>aria-required</code></td>
+            <td>Property</td>
+            <td>Tells the user this field has to be filled in. Announced when they reach the field.</td>
+          </tr>
+          <tr>
+            <td><code>aria-invalid</code></td>
+            <td>State</td>
+            <td>Flips to <code>true</code> when validation fails, back to <code>false</code> when it passes.</td>
+          </tr>
+          <tr>
+            <td><code>aria-describedby</code></td>
+            <td>Property</td>
+            <td>Points at the error (or help text) so it's announced as part of the field.</td>
+          </tr>
+          <tr>
+            <td><code>role="status"</code></td>
+            <td>Live region</td>
+            <td>Announces the global summary on submit ("3 errors found"). The Part 2 callback.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>The markup, all wired up</h2>
+      <p>The label, the input, the help text, and the error message are four separate elements connected by IDs. Pre-render everything in the DOM on page load — including the empty error container — and only flip attributes and text from JavaScript.</p>
+      <pre><code class="language-markup">&lt;div class="field"&gt;
+  &lt;label for="password"&gt;Password&lt;/label&gt;
+
+  &lt;input
+    type="password"
+    id="password"
+    name="password"
+    aria-required="true"
+    aria-describedby="password-help password-error"
+  &gt;
+
+  &lt;div id="password-help" class="help-text"&gt;
+    8 characters or more.
+  &lt;/div&gt;
+
+  &lt;div id="password-error" class="error-message" hidden&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+      <h3>What each connection does</h3>
+      <ul>
+        <li><code>for="password"</code> on the label and matching <code>id</code> on the input. Standard form pairing — the label is read whenever the input gets focus.</li>
+        <li><code>aria-required="true"</code> announces "required" alongside the field name.</li>
+        <li><code>aria-describedby="password-help password-error"</code> — space-separated list of IDs. <strong>Both</strong> the help text and the error are read after the field's name and state. Order in the attribute determines order of announcement.</li>
+        <li><code>hidden</code> on the error container at page load keeps it out of the visual layer and out of assistive tech until there's an actual error to show.</li>
+      </ul>
+
+      <h3>What changes when validation fails</h3>
+      <pre><code class="language-markup">&lt;input
+    type="password"
+    id="password"
+    name="password"
+    aria-required="true"
+    aria-invalid="true"
+    aria-describedby="password-help password-error"
+  &gt;
+
+  &lt;div id="password-error" class="error-message"&gt;
+    Password must be 8 characters or more.
+  &lt;/div&gt;</code></pre>
+      <p>Two changes from the page-load state: <code>aria-invalid="true"</code> appears on the input, and the error container is unhidden with text inside. The <code>aria-describedby</code> connection was already there, so the screen reader picks up the new error text automatically the next time the user focuses the field.</p>
+    </section>
+
+    <section class="card">
+      <h2>The validation flip</h2>
+      <pre><code class="language-javascript">function validateField(input, errorEl, isValid, message) {
+  if (isValid) {
+    input.setAttribute('aria-invalid', 'false');
+    errorEl.textContent = '';
+    errorEl.hidden = true;
+  } else {
+    input.setAttribute('aria-invalid', 'true');
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  }
+}</code></pre>
+      <p>Set <code>aria-invalid="true"</code> on failure. <strong>Flip it back to <code>false</code> when the user fixes the input.</strong> Forgetting that second half is the most common stale-state bug in forms.</p>
+    </section>
+
+    <section class="card">
+      <h2><code>aria-required</code> vs the native <code>required</code> attribute</h2>
+      <p>If you can use the native <code>required</code> attribute, do. It carries the same semantic and gets you free browser-native validation behavior.</p>
+      <p>Reach for <code>aria-required</code> when:</p>
+      <ul>
+        <li>The control isn't a native form input (e.g., a custom <code>role="textbox"</code> or <code>role="combobox"</code>)</li>
+        <li>You're suppressing browser-native validation with <code>novalidate</code> and want to handle it yourself, but still need the "required" announcement</li>
+      </ul>
+      <p>The demo above uses <code>aria-required</code> because the form has <code>novalidate</code> set so we can show the announcement behavior cleanly without the browser's "Please fill out this field" tooltip getting in the way.</p>
+    </section>
+
+    <section class="card">
+      <h2>Pair the inline state with a global announcement</h2>
+      <p>Callback to Part 2 (live regions). Inline <code>aria-invalid</code> tells you about a single field <em>when you reach it</em>. A live region tells you "something just happened" the moment the user submits.</p>
+      <pre><code class="language-markup">&lt;div id="form-status" role="status" class="sr-only" aria-live="polite"&gt;&lt;/div&gt;</code></pre>
+      <pre><code class="language-javascript">// On submit, after validating
+formStatus.textContent = errorCount
+  ? `${errorCount} error${errorCount === 1 ? '' : 's'} found. Please fix them and try again.`
+  : 'Form submitted successfully.';</code></pre>
+      <p>States and properties handle the "what is this control" question. Live regions handle the "what just happened" question. Both, when both apply.</p>
+    </section>
+
+    <details class="notes">
+      <summary>Presenter notes</summary>
+      <p><strong>Live run order:</strong> VoiceOver on. Submit the broken form empty — error messages appear visually, nothing announced. Tab to the email field — "Email, edit text." No state info. Now do the same on the fixed form. Submit empty — "3 errors found." Tab to email — "Email, required, invalid entry, please enter a valid email address." That's the state working.</p>
+      <p><strong>The stale-state demo:</strong> after triggering an error on the fixed form, type a valid email and tab away. Show that <code>aria-invalid</code> flips back to <code>false</code> and the error message clears. If you forget that second half, the field announces "invalid" forever even though the user fixed it.</p>
+      <p><strong>The Part 2 reference:</strong> the global <code>role="status"</code> region announces "3 errors found" on submit. That's a live region. Pair it with the inline state attributes — different jobs, both needed.</p>
+      <p><strong>Anticipated question:</strong> "Why <code>aria-describedby</code> for help text and errors both?" — Same attribute, multiple IDs space-separated. Both get announced after the input's name and state.</p>
+      <p><strong>Anticipated question:</strong> "Should I validate on blur or on submit?" — Both can work. On-blur catches errors earlier. On-submit avoids nagging users mid-typing. The ARIA pattern is the same either way.</p>
+    </details>
+
+    <p><a href="disabled.html">Next: aria-disabled vs disabled →</a></p>
+  </main>
+
+  <footer class="site">
+    <p><a href="index.html">← Back to all demos</a></p>
+  </footer>
+
+  <script>
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    // ---------- Broken form ----------
+    document.getElementById('form-broken').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email-broken');
+      const pw = document.getElementById('pw-broken');
+      const confirm = document.getElementById('confirm-broken');
+
+      const emailErr = document.getElementById('error-email-broken');
+      const pwErr = document.getElementById('error-pw-broken');
+      const confirmErr = document.getElementById('error-confirm-broken');
+
+      function show(el, msg) { el.textContent = msg; el.hidden = false; }
+      function hide(el) { el.textContent = ''; el.hidden = true; }
+
+      isValidEmail(email.value) ? hide(emailErr) : show(emailErr, 'Please enter a valid email address.');
+      pw.value.length >= 8 ? hide(pwErr) : show(pwErr, 'Password must be 8 characters or more.');
+      (confirm.value && confirm.value === pw.value) ? hide(confirmErr) : show(confirmErr, 'Passwords must match.');
+    });
+
+    // ---------- Fixed form ----------
+    const fixedForm = document.getElementById('form-fixed');
+    const formStatus = document.getElementById('form-status-fixed');
+
+    function setFieldState(input, errorEl, isValid, message) {
+      if (isValid) {
+        input.setAttribute('aria-invalid', 'false');
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      } else {
+        input.setAttribute('aria-invalid', 'true');
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+    }
+
+    function validateFixed(focusFirstError) {
+      const email = document.getElementById('email-fixed');
+      const pw = document.getElementById('pw-fixed');
+      const confirm = document.getElementById('confirm-fixed');
+
+      const checks = [
+        { input: email, errorEl: document.getElementById('error-email-fixed'),
+          valid: isValidEmail(email.value), msg: 'Please enter a valid email address.' },
+        { input: pw, errorEl: document.getElementById('error-pw-fixed'),
+          valid: pw.value.length >= 8, msg: 'Password must be 8 characters or more.' },
+        { input: confirm, errorEl: document.getElementById('error-confirm-fixed'),
+          valid: confirm.value !== '' && confirm.value === pw.value, msg: 'Passwords must match.' }
+      ];
+
+      let invalidCount = 0;
+      let firstInvalid = null;
+      checks.forEach((c) => {
+        setFieldState(c.input, c.errorEl, c.valid, c.msg);
+        if (!c.valid) {
+          invalidCount += 1;
+          if (!firstInvalid) firstInvalid = c.input;
+        }
+      });
+
+      if (focusFirstError && firstInvalid) firstInvalid.focus();
+      return invalidCount;
+    }
+
+    fixedForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errors = validateFixed(true);
+      formStatus.textContent = errors === 0
+        ? 'Form submitted successfully.'
+        : `${errors} error${errors === 1 ? '' : 's'} found. Please fix them and try again.`;
+    });
+
+    // Re-validate fields on blur AFTER the user has tried to submit at least once,
+    // so we can flip aria-invalid back to false the moment they fix it.
+    let hasSubmitted = false;
+    fixedForm.addEventListener('submit', () => { hasSubmitted = true; });
+    ['email-fixed', 'pw-fixed', 'confirm-fixed'].forEach((id) => {
+      document.getElementById(id).addEventListener('blur', () => {
+        if (hasSubmitted) validateFixed(false);
+      });
+    });
+  </script>
+</body>
+</html>

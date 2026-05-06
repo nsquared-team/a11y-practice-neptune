@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aria-current — ARIA States and Properties Demos</title>
+  <link rel="stylesheet" href="prism.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="prism.min.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site">
+    <div class="wrap">
+      <h1><a href="index.html">ARIA States &amp; Properties Demos</a></h1>
+      <nav class="site" aria-label="Demo pages">
+        <ul>
+          <li><a href="index.html">Intro</a></li>
+          <li><a href="disclosure.html">Disclosure</a></li>
+          <li><a href="toggle-button.html">Toggle button</a></li>
+          <li><a href="tablist.html">Tablist</a></li>
+          <li><a href="current.html" aria-current="page">Current</a></li>
+          <li><a href="form.html">Form</a></li>
+          <li><a href="disabled.html">Disabled</a></li>
+          <li><a href="debug.html">Debugging</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="page-title">Demo 4: aria-current for wayfinding</h1>
+    <p class="page-subtitle">Where am I? <code>aria-current</code> tells the screen reader, in one attribute, with high impact.</p>
+
+    <p>Tab through the navigation in each demo. Listen for the difference at the active item.</p>
+
+    <h2>Site navigation</h2>
+    <div class="demo-grid">
+      <!-- BROKEN -->
+      <div class="demo-card broken">
+        <span class="demo-label broken">Broken</span>
+        <h3>Visual highlight only</h3>
+        <p>The active link has a blue background. To a screen reader user, every link sounds identical.</p>
+
+        <nav class="demo-nav" aria-label="Site sections (visual-only)">
+          <ul>
+            <li><a href="#" class="is-current">Home</a></li>
+            <li><a href="#">Pricing</a></li>
+            <li><a href="#">Features</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="dom-state" aria-hidden="true">
+          <span class="label">SR announcement on "Home"</span>
+          <span>"Home, link"</span>
+        </div>
+      </div>
+
+      <!-- FIXED -->
+      <div class="demo-card fixed">
+        <span class="demo-label fixed">Fixed</span>
+        <h3><code>aria-current="page"</code></h3>
+        <p>One attribute on the active link. Screen reader announces the difference. Bonus: the visual style now hangs off the same attribute via a CSS selector.</p>
+
+        <nav class="demo-nav" aria-label="Site sections (with aria-current)">
+          <ul>
+            <li><a href="#" aria-current="page">Home</a></li>
+            <li><a href="#">Pricing</a></li>
+            <li><a href="#">Features</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="dom-state" aria-hidden="true">
+          <span class="label">SR announcement on "Home"</span>
+          <span>"Home, current page, link"</span>
+        </div>
+      </div>
+    </div>
+
+    <h2>Breadcrumbs</h2>
+    <p>The W3C ARIA Authoring Practices Guide pattern: each crumb is a link, including the one for the current page (a "self-link"). The current page link gets <code>aria-current="page"</code>. This way, link-by-link navigation actually lands on it and you hear the difference.</p>
+    <div class="demo-grid">
+      <div class="demo-card broken">
+        <span class="demo-label broken">Broken</span>
+        <h3>Self-link with no marker</h3>
+        <p>The trail ends in a link to the current page, but no <code>aria-current</code>. Navigate by links — the last crumb sounds identical to the others.</p>
+        <nav class="breadcrumb" aria-label="Breadcrumb (broken)">
+          <ol>
+            <li><a href="#">Shop</a></li>
+            <li><a href="#">Laptops</a></li>
+            <li><a href="#">14-inch</a></li>
+            <li><a href="#">Aurora 14 OLED</a></li>
+          </ol>
+        </nav>
+      </div>
+      <div class="demo-card fixed">
+        <span class="demo-label fixed">Fixed</span>
+        <h3>Self-link with <code>aria-current="page"</code></h3>
+        <p>Same markup, plus the attribute on the final link. Now link navigation lands on it and announces "Aurora 14 OLED, current page, link."</p>
+        <nav class="breadcrumb" aria-label="Breadcrumb (fixed)">
+          <ol>
+            <li><a href="#">Shop</a></li>
+            <li><a href="#">Laptops</a></li>
+            <li><a href="#">14-inch</a></li>
+            <li><a href="#" aria-current="page">Aurora 14 OLED</a></li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Wait, should the current breadcrumb be a link or a span?</h2>
+      <p>Both are valid. The decision shapes how the announcement reaches the user.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Pattern</th>
+            <th>What it sounds like</th>
+            <th>When to use it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Link with <code>aria-current="page"</code></strong> (W3C APG pattern)</td>
+            <td>Link-by-link navigation lands on the current crumb and announces "current page, link." Sequential reading also picks it up.</td>
+            <td>Default. The most discoverable. Clicking it just refreshes the page, which is harmless.</td>
+          </tr>
+          <tr>
+            <td><strong><code>&lt;span&gt;</code> with <code>aria-current="page"</code></strong></td>
+            <td>Link-by-link navigation skips it entirely. Sequential reading still picks it up. Mouse and keyboard users can't accidentally re-load the current page.</td>
+            <td>When you specifically don't want a self-link, e.g., a single-page app where re-clicking has side effects, or a strong design constraint.</td>
+          </tr>
+          <tr>
+            <td><strong><code>&lt;span&gt;</code> with no ARIA</strong></td>
+            <td>The current crumb sounds like plain text in the middle of a link list. The user has to infer "this must be where I am."</td>
+            <td>Don't. This is the common-but-wrong pattern.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Pick the link pattern unless you have a specific reason not to. It's the one that demos cleanly with link navigation on every screen reader.</p>
+    </section>
+
+    <h2>Step indicator</h2>
+    <p>Wizards, multi-step forms, onboarding. Use <code>aria-current="step"</code> instead of <code>"page"</code> when the active item is a step in a process, not a page in a site.</p>
+    <ol class="steps" aria-label="Checkout progress">
+      <li>Cart</li>
+      <li aria-current="step">Shipping</li>
+      <li>Payment</li>
+      <li>Review</li>
+    </ol>
+
+    <section class="card">
+      <h2>The five values, and when to use each</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Value</th>
+            <th>Use it for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>page</code></td>
+            <td>Navigation links pointing at the current page. The most common value.</td>
+          </tr>
+          <tr>
+            <td><code>step</code></td>
+            <td>The active step in a process: checkout, onboarding, multi-step form.</td>
+          </tr>
+          <tr>
+            <td><code>location</code></td>
+            <td>Position within the page or content (e.g., the user's spot on a long article TOC).</td>
+          </tr>
+          <tr>
+            <td><code>date</code></td>
+            <td>The current date in a date picker or calendar.</td>
+          </tr>
+          <tr>
+            <td><code>time</code></td>
+            <td>The current time slot in a scheduling widget.</td>
+          </tr>
+          <tr>
+            <td><code>true</code></td>
+            <td>Generic "this is the current item" when none of the above fits.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <p><code>aria-current="false"</code> is valid but redundant. Just leave the attribute off non-current items.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>The CSS bonus</h2>
+      <p>Once your active state lives in the attribute, your CSS can hang off it directly. One source of truth, no extra <code>.is-active</code> class to keep in sync.</p>
+      <pre><code class="language-css">nav a[aria-current="page"] {
+  background: #1d4ed8;
+  color: white;
+  font-weight: 600;
+}</code></pre>
+      <p>Toggle the attribute, the visual changes for free. This is the same pattern as <code>[aria-expanded="true"]</code> driving the open style on a disclosure.</p>
+    </section>
+
+    <details class="notes">
+      <summary>Presenter notes</summary>
+      <p><strong>Live run order (nav):</strong> VoiceOver on. Tab through the broken nav — every link announces "Home, link," "Pricing, link," "Features, link." No way to know where you are. Switch to the fixed nav: "Home, current page, link." The user knows.</p>
+      <p><strong>Live run order (breadcrumbs):</strong> use VO+Cmd+L to navigate by links. Walk through the broken breadcrumb — all four crumbs announce as "link," the last one indistinguishable. Walk the fixed breadcrumb — the last crumb announces as "current page, link." Now flip back to the trade-off table and explain why we used a link instead of a span.</p>
+      <p><strong>The "high-impact, low-effort" pitch:</strong> this is one attribute, one value, on the link the user is on. Most sites are missing it. Audit value is huge.</p>
+      <p><strong>Anticipated question:</strong> "Should I use <code>aria-current</code> on the active item in a tablist?" — No. Tabs use <code>aria-selected</code>. <code>aria-current</code> is for navigation, breadcrumbs, and step-like patterns.</p>
+      <p><strong>Anticipated question:</strong> "What if the same link appears in two navs (header + footer)?" — Set <code>aria-current="page"</code> on both. That's correct. They're both pointing at the current page.</p>
+    </details>
+
+    <p><a href="form.html">Next: aria-invalid, required, describedby in a form →</a></p>
+  </main>
+
+  <footer class="site">
+    <p><a href="index.html">← Back to all demos</a></p>
+  </footer>
+</body>
+</html>
