@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Coffee | Foglifter Coffee Roasters</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --ink: #2b2622;
+      --muted: #5f574f;
+      --brand: #5a3e2b;
+      --brand-ink: #ffffff;
+      --line: #e4ddd3;
+      --error: #c0392b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    a { color: var(--brand); }
+    img { display: block; max-width: 100%; }
+
+    /* Visually-hidden (modern clip-path pattern, not off-screen positioning) */
+    .visually-hidden {
+      position: absolute;
+      width: 1px; height: 1px;
+      margin: -1px; padding: 0; border: 0;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem; top: -3rem;
+      background: var(--brand); color: var(--brand-ink);
+      padding: .6rem 1rem; border-radius: 6px;
+      text-decoration: none; z-index: 100;
+      transition: top .15s ease;
+    }
+    .skip-link:focus { top: 1rem; }
+
+    :focus-visible { outline: 3px solid #2f6fed; outline-offset: 2px; }
+
+    /* Header */
+    .site-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .header-inner {
+      max-width: 1080px; margin: 0 auto; padding: .85rem 1.25rem;
+      display: flex; align-items: center; gap: 1.25rem;
+    }
+    .logo { display: inline-flex; align-items: center; text-decoration: none; }
+    .logo img { height: 40px; width: auto; display: block; }
+    .main-nav { display: flex; gap: 1.1rem; flex: 1; }
+    .main-nav a { color: var(--ink); text-decoration: none; font-size: .95rem; }
+    .main-nav a:hover { text-decoration: underline; }
+    .header-actions { display: flex; align-items: center; gap: .35rem; }
+
+    .search-form { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: .15rem .15rem .15rem .75rem; background: #fff; }
+    .search-form input { border: 0; outline: 0; font-size: .9rem; padding: .35rem; background: transparent; width: 9rem; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; border: 0; border-radius: 999px;
+      background: transparent; color: var(--ink); cursor: pointer;
+    }
+    .icon-btn:hover { background: #f1ebe3; }
+    .search-form .icon-btn { background: var(--brand); color: #fff; }
+    .cart-btn { position: relative; }
+    .badge {
+      position: absolute; top: 2px; right: 2px;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      background: var(--brand); color: #fff;
+      font-size: .7rem; font-weight: 700;
+      border-radius: 999px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Cart popup */
+    .cart-wrap { position: relative; }
+    .cart-panel {
+      position: absolute; right: 0; top: calc(100% + 8px);
+      width: 300px; max-width: 86vw;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.14);
+      padding: .9rem; z-index: 60;
+    }
+    .cart-panel[hidden] { display: none; }
+    .cart-title { font-weight: 700; font-size: .95rem; margin: 0 0 .65rem; }
+    .cart-items { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .55rem; max-height: 260px; overflow-y: auto; }
+    .cart-item { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+    .cart-item .ci-name { flex: 1; }
+    .cart-item .ci-qty { color: var(--muted); }
+    .cart-item .ci-price { font-weight: 600; }
+    .ci-remove {
+      border: 0; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 1.1rem; line-height: 1; padding: .1rem .3rem; border-radius: 4px;
+    }
+    .ci-remove:hover { background: #f1ebe3; color: var(--ink); }
+    .cart-empty { color: var(--muted); font-size: .85rem; margin: .25rem 0 .35rem; }
+    .cart-foot { border-top: 1px solid var(--line); padding-top: .65rem; }
+    .cart-subtotal { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: .6rem; }
+    .cart-subtotal span:last-child { font-weight: 700; }
+    .cart-checkout {
+      width: 100%; border: 0; background: var(--brand); color: #fff;
+      padding: .6rem; border-radius: 8px; font-weight: 600; font-size: .9rem; cursor: pointer;
+    }
+    .cart-checkout:hover { background: #4a3122; }
+
+    /* Hero */
+    .hero {
+      max-width: 1080px; margin: 0 auto; padding: 2.25rem 1.25rem 1rem;
+    }
+    .hero h1 { font-size: 2rem; margin: 0 0 .4rem; letter-spacing: -.02em; }
+    .hero p { color: var(--muted); margin: 0; max-width: 46ch; }
+
+    /* Controls */
+    .controls {
+      max-width: 1080px; margin: 0 auto; padding: 1.25rem;
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: .4rem .85rem; border-radius: 999px; font-size: .85rem; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .result-count { color: var(--muted); font-size: .9rem; margin-left: auto; }
+
+    /* Custom sort dropdown */
+    .sort { position: relative; }
+    .sort-toggle {
+      display: inline-flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: .45rem .85rem; border-radius: 8px; font-size: .85rem; cursor: pointer;
+    }
+    .sort-menu {
+      position: absolute; right: 0; top: calc(100% + 4px);
+      background: #fff; border: 1px solid var(--line); border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.1);
+      min-width: 200px; padding: .35rem; z-index: 40;
+    }
+    .sort-menu[hidden] { display: none; }
+    .sort-option { padding: .5rem .65rem; border-radius: 6px; font-size: .88rem; cursor: pointer; }
+    .sort-option:hover { background: #f4eee6; }
+
+    /* Product grid */
+    .grid {
+      max-width: 1080px; margin: 0 auto 2rem; padding: 0 1.25rem;
+      display: flex; flex-wrap: wrap; gap: 1.25rem;
+    }
+    .product {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      overflow: hidden; width: calc(33.333% - .85rem); display: flex; flex-direction: column;
+    }
+    /* Visual order deliberately differs from DOM/source order */
+    .product:nth-child(1) { order: 2; }
+    .product:nth-child(2) { order: 5; }
+    .product:nth-child(3) { order: 1; }
+    .product:nth-child(4) { order: 6; }
+    .product:nth-child(5) { order: 3; }
+    .product:nth-child(6) { order: 4; }
+
+    .product img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ece5dd; }
+    .product-body { padding: .9rem 1rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+    .product-title { font-size: 1.02rem; margin: 0; }
+    .product-title a { color: var(--ink); text-decoration: none; }
+    .product-title a:hover { text-decoration: underline; }
+    .product-meta { color: var(--muted); font-size: .85rem; margin: 0; }
+    .price { font-weight: 700; margin: .15rem 0 .65rem; }
+    .add-to-cart {
+      margin-top: auto; text-align: center;
+      background: var(--brand); color: var(--brand-ink);
+      padding: .55rem .9rem; border-radius: 8px; font-weight: 600; font-size: .9rem;
+      cursor: pointer; user-select: none;
+    }
+    .add-to-cart:hover { background: #4a3122; }
+
+    /* Footer */
+    .site-footer { background: #2b2622; color: #efe9e1; margin-top: 1rem; }
+    .footer-inner {
+      max-width: 1080px; margin: 0 auto; padding: 2.5rem 1.25rem;
+      display: flex; gap: 2.5rem; flex-wrap: wrap; justify-content: space-between;
+    }
+    .site-footer h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
+    .site-footer a { color: #efe9e1; }
+    .newsletter { max-width: 360px; }
+    .newsletter p { color: #c9c0b6; font-size: .9rem; margin: 0 0 .75rem; }
+    .newsletter-row { display: flex; gap: .5rem; }
+    .newsletter label { display: block; font-size: .85rem; margin-bottom: .35rem; }
+    .newsletter input {
+      flex: 1; padding: .55rem .7rem; border-radius: 8px;
+      border: 2px solid transparent; font-size: .9rem;
+    }
+    .newsletter input.error { border-color: var(--error); }
+    .newsletter button {
+      background: var(--brand); color: #fff; border: 0;
+      padding: .55rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .footer-links { display: flex; gap: 3rem; flex-wrap: wrap; }
+    .footer-links ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+    .footer-links a { text-decoration: none; font-size: .9rem; }
+    .footer-links a:hover { text-decoration: underline; }
+
+    @media (max-width: 760px) {
+      .product { width: calc(50% - .65rem); }
+      .main-nav { display: none; }
+      .search-form input { width: 6rem; }
+    }
+    @media (max-width: 520px) {
+      .product { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="logo"><img src="images/foglifter-logo-web.png" alt="Foglifter Coffee"></a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#">Shop</a>
+        <a href="#">Subscriptions</a>
+        <a href="#">Wholesale</a>
+        <a href="#">Our Story</a>
+      </nav>
+      <div class="header-actions">
+        <form class="search-form" role="search" id="searchForm">
+          <label for="search" class="visually-hidden">Search products</label>
+          <input type="search" id="search" name="search" placeholder="Search coffee">
+          <!-- ISSUE 7: voice-control mismatch. Visible affordance is a magnifier (=Search),
+               but the accessible name is "Submit". Passes axe (button has a name). -->
+          <button type="submit" class="icon-btn" aria-label="Submit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </form>
+        <!-- ISSUE 6 (part a): cart badge updates on add, but name is fixed "Cart" and there is no live region.
+             Bonus: opening the cart popup is a visual-only change too — no announcement, focus is not moved
+             into the panel (same scanner-invisible family as the sort dropdown). -->
+        <div class="cart-wrap">
+          <button type="button" class="icon-btn cart-btn" id="cartBtn" aria-label="Cart" aria-haspopup="true" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle>
+              <path d="M2 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 7H6"></path>
+            </svg>
+            <span class="badge" id="cartCount">0</span>
+          </button>
+          <div class="cart-panel" id="cartPanel" hidden>
+            <p class="cart-title">Your cart</p>
+            <ul class="cart-items" id="cartItems"></ul>
+            <p class="cart-empty" id="cartEmpty">Your cart is empty.</p>
+            <div class="cart-foot" id="cartFoot" hidden>
+              <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+              <button type="button" class="cart-checkout">Checkout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1>Shop Coffee</h1>
+      <p>Small-batch single origins, roasted to order in Astoria. Free shipping on orders over $40.</p>
+    </section>
+
+    <section class="controls" aria-label="Filter and sort">
+      <div class="filters" role="group" aria-label="Filter by roast">
+        <button type="button" class="chip" data-roast="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-roast="Light" aria-pressed="false">Light</button>
+        <button type="button" class="chip" data-roast="Medium" aria-pressed="false">Medium</button>
+        <button type="button" class="chip" data-roast="Dark" aria-pressed="false">Dark</button>
+      </div>
+
+      <!-- ISSUE 2: custom sort dropdown. Looks correct (aria-expanded/haspopup on a real button),
+           but options are mouse-only divs: no arrow-key support, no focus management, Esc does not close. -->
+      <div class="sort">
+        <button type="button" class="sort-toggle" id="sortToggle" aria-haspopup="true" aria-expanded="false">
+          <span id="sortLabel">Sort: Featured</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="sort-menu" id="sortMenu" hidden>
+          <div class="sort-option" data-sort="featured">Featured</div>
+          <div class="sort-option" data-sort="price-asc">Price: Low to High</div>
+          <div class="sort-option" data-sort="price-desc">Price: High to Low</div>
+          <div class="sort-option" data-sort="name">Name: A to Z</div>
+        </div>
+      </div>
+
+      <!-- ISSUE 6 (part b): result count changes on filter/sort but is not a live region. -->
+      <p class="result-count" id="resultCount">Showing 6 of 6 coffees</p>
+    </section>
+
+    <!-- Source order is 1..6; CSS `order` rearranges the visual order (ISSUE 5: focus order != visual order). -->
+    <section class="grid" id="grid" aria-label="Products">
+      <article class="product" data-roast="Light" data-price="18" data-name="Ethiopia Yirgacheffe">
+        <img src="images/ethiopia-yirgacheffe.jpg" alt="coffee">
+        <div class="product-body">
+          <h2 class="product-title"><a href="#">Ethiopia Yirgacheffe</a></h2>
+          <p class="product-meta">Light roast &middot; Floral, citrus</p>
+          <p class="price">$18.00</p>
+          <div class="add-to-cart" role="button" aria-label="Add Ethiopia Yirgacheffe to cart">Add to cart</div>
+        </div>
+      </article>
+
+      <article class="product" data-roast="Medium" data-price="16" data-name="Colombia Huila">
+        <img src="images/columbia-huila.jpg" alt="coffee">
+        <div class="product-body">
+          <h2 class="product-title"><a href="#">Colombia Huila</a></h2>
+          <p class="product-meta">Medium roast &middot; Caramel, red apple</p>
+          <p class="price">$16.00</p>
+          <div class="add-to-cart" role="button" aria-label="Add Colombia Huila to cart">Add to cart</div>
+        </div>
+      </article>
+
+      <article class="product" data-roast="Dark" data-price="17" data-name="Sumatra Mandheling">
+        <img src="images/sumatra-mandheling.jpg" alt="coffee">
+        <div class="product-body">
+          <h2 class="product-title"><a href="#">Sumatra Mandheling</a></h2>
+          <p class="product-meta">Dark roast &middot; Cocoa, cedar</p>
+          <p class="price">$17.00</p>
+          <div class="add-to-cart" role="button" aria-label="Add Sumatra Mandheling to cart">Add to cart</div>
+        </div>
+      </article>
+
+      <article class="product" data-roast="Medium" data-price="17" data-name="Guatemala Antigua">
+        <img src="images/guatemala-antigua.jpg" alt="coffee">
+        <div class="product-body">
+          <h2 class="product-title"><a href="#">Guatemala Antigua</a></h2>
+          <p class="product-meta">Medium roast &middot; Chocolate, orange</p>
+          <p class="price">$17.00</p>
+          <div class="add-to-cart" role="button" aria-label="Add Guatemala Antigua to cart">Add to cart</div>
+        </div>
+      </article>
+
+      <article class="product" data-roast="Light" data-price="19" data-name="Kenya Nyeri AA">
+        <img src="images/kenya-nyeri-aa.jpg" alt="coffee">
+        <div class="product-body">
+          <h2 class="product-title"><a href="#">Kenya Nyeri AA</a></h2>
+          <p class="product-meta">Light roast &middot; Blackcurrant, grapefruit</p>
+          <p class="price">$19.00</p>
+          <div class="add-to-cart" role="button" aria-label="Add Kenya Nyeri AA to cart">Add to cart</div>
+        </div>
+      </article>
+
+      <article class="product" data-roast="Dark" data-price="15" data-name="Brazil Cerrado">
+        <img src="images/brazil-cerrado.jpg" alt="coffee">
+        <div class="product-body">
+          <h2 class="product-title"><a href="#">Brazil Cerrado</a></h2>
+          <p class="product-meta">Dark roast &middot; Toffee, walnut</p>
+          <p class="price">$15.00</p>
+          <div class="add-to-cart" role="button" aria-label="Add Brazil Cerrado to cart">Add to cart</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="newsletter">
+        <h2>Get the fresh-roast list</h2>
+        <p>New single origins and small-lot drops, straight to your inbox every Friday.</p>
+        <!-- ISSUE 4: color-only error. Proper label (passes axe), but an invalid submit only
+             turns the border red. No error text, no aria-invalid, no role=alert. -->
+        <form id="newsletterForm" novalidate>
+          <label for="email">Email address</label>
+          <div class="newsletter-row">
+            <input type="email" id="email" name="email" autocomplete="email">
+            <button type="submit">Subscribe</button>
+          </div>
+        </form>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h2>Shop</h2>
+          <ul>
+            <li><a href="#">All coffee</a></li>
+            <li><a href="#">Subscriptions</a></li>
+            <li><a href="#">Gift cards</a></li>
+            <li><a href="#">Brewing gear</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Company</h2>
+          <ul>
+            <li><a href="#">Our story</a></li>
+            <li><a href="#">Wholesale</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Shipping &amp; returns</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var products = Array.prototype.slice.call(document.querySelectorAll('#grid .product'));
+      var resultCount = document.getElementById('resultCount');
+      var activeRoast = 'all';
+
+      function visibleCount() {
+        return products.filter(function (p) { return p.style.display !== 'none'; }).length;
+      }
+      function updateCount() {
+        // ISSUE 6: text changes, but #resultCount is not a live region, so it is never announced.
+        resultCount.textContent = 'Showing ' + visibleCount() + ' of ' + products.length + ' coffees';
+      }
+
+      // Roast filter chips (these ARE keyboard accessible; the failure is the silent count update)
+      document.querySelectorAll('.chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeRoast = chip.getAttribute('data-roast');
+          document.querySelectorAll('.chip').forEach(function (c) {
+            c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+          });
+          products.forEach(function (p) {
+            var match = activeRoast === 'all' || p.getAttribute('data-roast') === activeRoast;
+            p.style.display = match ? '' : 'none';
+          });
+          updateCount();
+        });
+      });
+
+      // Custom sort dropdown (ISSUE 2: opens, but options are mouse-only)
+      var sortToggle = document.getElementById('sortToggle');
+      var sortMenu = document.getElementById('sortMenu');
+      var sortLabel = document.getElementById('sortLabel');
+      sortToggle.addEventListener('click', function () {
+        var open = sortMenu.hasAttribute('hidden');
+        if (open) { sortMenu.removeAttribute('hidden'); } else { sortMenu.setAttribute('hidden', ''); }
+        sortToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      sortMenu.querySelectorAll('.sort-option').forEach(function (opt) {
+        // click only: no keydown handler, options are not focusable
+        opt.addEventListener('click', function () {
+          var mode = opt.getAttribute('data-sort');
+          var sorted = products.slice();
+          if (mode === 'price-asc') sorted.sort(function (a, b) { return a.dataset.price - b.dataset.price; });
+          else if (mode === 'price-desc') sorted.sort(function (a, b) { return b.dataset.price - a.dataset.price; });
+          else if (mode === 'name') sorted.sort(function (a, b) { return a.dataset.name.localeCompare(b.dataset.name); });
+          sorted.forEach(function (p, i) { p.style.order = (mode === 'featured') ? '' : i; });
+          sortLabel.textContent = 'Sort: ' + opt.textContent;
+          sortMenu.setAttribute('hidden', '');
+          sortToggle.setAttribute('aria-expanded', 'false');
+          updateCount();
+        });
+      });
+
+      // Cart popup
+      var cartBtn = document.getElementById('cartBtn');
+      var cartPanel = document.getElementById('cartPanel');
+      var cartCount = document.getElementById('cartCount');
+      var cartItemsEl = document.getElementById('cartItems');
+      var cartEmptyEl = document.getElementById('cartEmpty');
+      var cartFootEl = document.getElementById('cartFoot');
+      var cartSubtotalEl = document.getElementById('cartSubtotal');
+      var cart = {}; // name -> { qty, price }
+
+      function money(n) { return '$' + n.toFixed(2); }
+
+      function renderCart() {
+        var names = Object.keys(cart);
+        var totalQty = 0, subtotal = 0;
+        names.forEach(function (n) { totalQty += cart[n].qty; subtotal += cart[n].qty * cart[n].price; });
+        cartCount.textContent = totalQty; // ISSUE 6: silent — cart button name stays "Cart", no live region
+
+        cartItemsEl.innerHTML = '';
+        names.forEach(function (n) {
+          var li = document.createElement('li');
+          li.className = 'cart-item';
+          var name = document.createElement('span'); name.className = 'ci-name'; name.textContent = n;
+          var qty = document.createElement('span'); qty.className = 'ci-qty'; qty.textContent = '×' + cart[n].qty;
+          var price = document.createElement('span'); price.className = 'ci-price'; price.textContent = money(cart[n].qty * cart[n].price);
+          var remove = document.createElement('button');
+          remove.type = 'button'; remove.className = 'ci-remove';
+          remove.setAttribute('aria-label', 'Remove ' + n);
+          remove.textContent = '×';
+          remove.addEventListener('click', function () { delete cart[n]; renderCart(); });
+          li.appendChild(name); li.appendChild(qty); li.appendChild(price); li.appendChild(remove);
+          cartItemsEl.appendChild(li);
+        });
+
+        if (names.length === 0) { cartEmptyEl.removeAttribute('hidden'); cartFootEl.setAttribute('hidden', ''); }
+        else { cartEmptyEl.setAttribute('hidden', ''); cartFootEl.removeAttribute('hidden'); }
+        cartSubtotalEl.textContent = money(subtotal);
+      }
+
+      function toggleCart(open) {
+        var willOpen = (typeof open === 'boolean') ? open : cartPanel.hasAttribute('hidden');
+        if (willOpen) { cartPanel.removeAttribute('hidden'); } else { cartPanel.setAttribute('hidden', ''); }
+        // Looks correct (aria-expanded toggles), but the panel opening is never announced
+        // and focus is not moved into it.
+        cartBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      }
+
+      cartBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleCart(); });
+      document.addEventListener('click', function (e) {
+        if (!cartPanel.hasAttribute('hidden') && !e.target.closest('.cart-wrap')) { toggleCart(false); }
+      });
+
+      // Add to cart (ISSUE 1: role=button div, not focusable, no keyboard handler)
+      document.querySelectorAll('.add-to-cart').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('.product');
+          var name = card.getAttribute('data-name');
+          var price = parseFloat(card.getAttribute('data-price'));
+          if (!cart[name]) cart[name] = { qty: 0, price: price };
+          cart[name].qty += 1;
+          renderCart(); // badge updates; open the cart icon to see contents
+        });
+      });
+
+      renderCart();
+
+      // Newsletter (ISSUE 4: color-only error)
+      var form = document.getElementById('newsletterForm');
+      var email = document.getElementById('email');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var valid = /.+@.+\..+/.test(email.value);
+        if (!valid) {
+          email.classList.add('error'); // border turns red, nothing else
+        } else {
+          email.classList.remove('error');
+          email.value = '';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
