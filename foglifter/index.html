@@ -114,6 +114,25 @@
     }
     .cart-checkout:hover { background: #4a3122; }
 
+    /* Product image modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(20,16,12,.62);
+      display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 200;
+    }
+    .modal-overlay[hidden] { display: none; }
+    .modal {
+      position: relative; background: #fff; border-radius: 14px; padding: 1rem;
+      max-width: 560px; width: 100%; box-shadow: 0 24px 60px rgba(0,0,0,.3);
+    }
+    .modal-img { width: 100%; max-width: 520px; margin: 0 auto; border-radius: 10px; background: #ece5dd; aspect-ratio: 1 / 1; object-fit: cover; }
+    .modal-title { text-align: center; font-weight: 700; margin: .75rem 0 .25rem; }
+    .modal-close {
+      position: absolute; top: .5rem; right: .5rem;
+      width: 36px; height: 36px; border: 0; border-radius: 999px;
+      background: #f1ebe3; color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer;
+    }
+    .modal-close:hover { background: #e4ddd3; }
+
     /* Hero */
     .hero {
       max-width: 1080px; margin: 0 auto; padding: 2.25rem 1.25rem 1rem;
@@ -168,7 +187,7 @@
     .product:nth-child(5) { order: 3; }
     .product:nth-child(6) { order: 4; }
 
-    .product img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ece5dd; }
+    .product img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ece5dd; cursor: pointer; }
     .product-body { padding: .9rem 1rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
     .product-title { font-size: 1.02rem; margin: 0; }
     .product-title a { color: var(--ink); text-decoration: none; }
@@ -403,6 +422,21 @@
     </div>
   </footer>
 
+  <!-- Product image modal. Looks correct to a scanner (role=dialog, aria-modal, aria-labelledby,
+       a close button with an accessible name), but every behavior a scanner can't test is broken:
+       the trigger is a mouse-only clickable image (no keyboard open); on open, focus is not moved
+       into the dialog; there is no focus trap (Tab leaks to the page behind); Escape does not close
+       it; focus is not returned to the trigger on close; and the background is never made inert. -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="modalClose">
+        <span class="visually-hidden">Close</span><span aria-hidden="true">&times;</span>
+      </button>
+      <img class="modal-img" id="modalImg" src="" alt="coffee">
+      <p class="modal-title" id="modalTitle"></p>
+    </div>
+  </div>
+
   <script>
     (function () {
       var products = Array.prototype.slice.call(document.querySelectorAll('#grid .product'));
@@ -536,6 +570,33 @@
           email.value = '';
         }
       });
+
+      // Product image modal (see HTML comment) — intentionally broken in scanner-invisible ways.
+      var modalOverlay = document.getElementById('modalOverlay');
+      var modalImg = document.getElementById('modalImg');
+      var modalTitle = document.getElementById('modalTitle');
+      var modalClose = document.getElementById('modalClose');
+
+      document.querySelectorAll('.product img').forEach(function (img) {
+        // mouse-only trigger: an <img> with a click handler, not focusable, no keyboard path
+        img.addEventListener('click', function () {
+          var card = img.closest('.product');
+          modalImg.src = img.getAttribute('src');
+          modalTitle.textContent = card.getAttribute('data-name');
+          modalOverlay.removeAttribute('hidden');
+          // focus is deliberately NOT moved into the dialog; background is NOT made inert
+        });
+      });
+
+      function closeModal() {
+        modalOverlay.setAttribute('hidden', '');
+        // focus is deliberately NOT returned to the triggering image
+      }
+      modalClose.addEventListener('click', closeModal);
+      modalOverlay.addEventListener('click', function (e) {
+        if (e.target === modalOverlay) closeModal(); // backdrop click (mouse only)
+      });
+      // no keydown/Escape handler: keyboard users cannot dismiss the dialog
     })();
   </script>
 </body>
