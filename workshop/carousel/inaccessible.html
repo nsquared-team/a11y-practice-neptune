@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carousel — Neptune Observatory Workshop</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/version-switcher.css">
+  <link rel="stylesheet" href="/workshop/workshop.css">
+  <link rel="icon" href="/images/neptune-icon.svg">
+</head>
+<body class="ws ws-broken">
+  <header class="ws-header">
+    <div class="container">
+      <a href="/workshop/" class="site-logo"><img src="/images/neptune-icon.svg" alt="" width="32" height="32"> Workshop</a>
+      <nav class="main-nav" aria-label="Stations"><ul><li><a href="/workshop/carousel/inaccessible.html" aria-current="page">1. Carousel</a></li><li><a href="/workshop/motion/inaccessible.html">2. Moving background and sound</a></li><li><a href="/workshop/timeouts/inaccessible.html">3. Timeout</a></li></ul></nav>
+    </div>
+  </header>
+  <main class="container container--narrow">
+    <h1>Station 1: Mission highlights</h1>
+    <section class="ws-steps" aria-labelledby="try"><h2 id="try">Try this</h2><ol><li>How long does each slide stay? Can you finish reading it?</li><li>Find a way to stop it. Does it stay stopped when you move your mouse away?</li><li>Put the mouse away. Using only Tab, Enter and Space, stop it and get to slide 3.</li><li>Tab all the way through. Does focus ever land somewhere you can't see?</li></ol></section>
+    <div class="carousel" id="car">
+      <div class="carousel-viewport"><div class="carousel-track"><div class="carousel-slide"><h2>Voyager 2 launch</h2><p>Voyager 2 left Earth on August 20, 1977, on a tour of the outer solar system. It took twelve years to reach Neptune, and it is still the only spacecraft to have visited.</p><a href="#more">Read the launch log</a></div><div class="carousel-slide"><h2>The Neptune encounter</h2><p>On August 25, 1989, Voyager 2 passed about 4,950 km above the cloud tops. It found the Great Dark Spot and measured some of the fastest winds in the solar system.</p><a href="#more">See the encounter timeline</a></div><div class="carousel-slide"><h2>The Triton flyby</h2><p>Hours later Voyager 2 flew past Triton. It saw active geysers, ridged terrain that looks like cantaloupe skin, and a surface colder than minus 230 degrees Celsius.</p><a href="#more">Explore Triton</a></div><div class="carousel-slide"><h2>New views from Webb</h2><p>In 2022 the James Webb Space Telescope captured the clearest view of the rings of Neptune in more than thirty years, along with bright clouds of methane ice.</p><a href="#more">View the Webb images</a></div></div></div>
+      <div class="carousel-controls">
+        <div class="carousel-btn" data-prev>&#8249;</div>
+        <div class="carousel-dots"><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span></div>
+        <div class="carousel-btn" data-next>&#8250;</div>
+        <div class="carousel-btn" data-pause>&#9208;</div>
+      </div>
+    </div>
+    <p id="more">Mission archive: more records are on the way.</p>
+  </main>
+  <script src="/js/version-switcher.js"></script>
+  <script src="/workshop/carousel/inaccessible.js"></script>
+</body>
+</html>
