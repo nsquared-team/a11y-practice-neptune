@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timeout — Neptune Observatory Workshop</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/version-switcher.css">
+  <link rel="stylesheet" href="/workshop/workshop.css">
+  <link rel="icon" href="/images/neptune-icon.svg">
+</head>
+<body class="ws ws-fixed">
+  <header class="ws-header">
+    <div class="container">
+      <a href="/workshop/" class="site-logo"><img src="/images/neptune-icon.svg" alt="" width="32" height="32"> Workshop</a>
+      <nav class="main-nav" aria-label="Stations"><ul><li><a href="/workshop/carousel/accessible.html">1. Carousel</a></li><li><a href="/workshop/motion/accessible.html">2. Moving background and sound</a></li><li><a href="/workshop/timeouts/accessible.html" aria-current="page">3. Timeout</a></li></ul></nav>
+    </div>
+  </header>
+  <main class="container container--narrow">
+    <h1>Station 3: Telescope time application</h1>
+    <section class="ws-steps" aria-labelledby="try"><h2 id="try">Try this</h2><ol><li>Fill in half the form, then stop and wait. Don't touch anything.</li><li>Did you get a warning? How long did you have to respond?</li><li>Wait for a warning again and extend your time using only the keyboard.</li><li>Let it expire, then sign back in. Is your work still there?</li></ol></section>
+    <p>This is a made-up application. Use made-up answers. Nothing is sent anywhere.</p>
+    <p class="ws-panel">For your security, you are signed out after 60 seconds without activity (short on purpose, for practice). We warn you 30 seconds before, you can extend as often as you like, and your answers are kept in this browser tab.</p>
+    <div id="signed-out" class="ws-panel" hidden><h2 tabindex="-1">You were signed out</h2><p>Your answers are saved. Sign back in to carry on.</p><button type="button" class="btn btn-primary" data-signin>Sign back in</button></div>
+    <form id="app" novalidate>
+      <div class="form-group"><label class="form-label" for="f-name">Your name</label><input class="form-input" id="f-name" autocomplete="off"></div>
+      <div class="form-group"><label class="form-label" for="f-title">Project title</label><input class="form-input" id="f-title" autocomplete="off"></div>
+      <div class="form-group"><label class="form-label" for="f-why">What do you want to observe, and why?</label><textarea class="form-textarea" id="f-why"></textarea></div>
+      <button type="submit" class="btn btn-primary">Send application</button>
+      <p id="sent" role="status"></p>
+    </form>
+    <dialog id="warn" class="ws-dialog" role="alertdialog" aria-labelledby="warn-h" aria-describedby="warn-p">
+      <h2 id="warn-h">Are you still there?</h2>
+      <p id="warn-p">You will be signed out in 30 seconds. Your answers will be kept.</p>
+      <p aria-hidden="true">Time left: <span data-count></span> seconds</p>
+      <p class="visually-hidden" role="status" data-say></p>
+      <button type="button" class="btn btn-primary" data-stay autofocus>Stay signed in</button>
+    </dialog>
+  </main>
+  <script src="/js/version-switcher.js"></script>
+  <script src="/workshop/timeouts/accessible.js"></script>
+</body>
+</html>

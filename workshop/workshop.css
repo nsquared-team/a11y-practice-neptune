@@ -1,0 +1,53 @@
+/* Workshop stations: things that move, play and expire */
+.ws-header { background: var(--color-neptune-surface); border-bottom: 1px solid var(--color-card-border); padding: 1rem 0; }
+.ws-header .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.ws-header .main-nav ul { flex-wrap: wrap; }
+.ws main { padding-top: 2rem; padding-bottom: 6rem; }
+.ws h2 { font-size: 1.375rem; }
+.ws-list li, .ws-steps li { margin: 0 0 0.75rem 1.25rem; }
+.ws-steps { margin: 1rem 0 2rem; padding: 1.5rem; border: 2px dashed var(--color-neptune-glow); border-radius: var(--radius-lg); }
+.ws-panel { padding: 1rem 1.25rem; margin-bottom: 1.5rem; border: 1px solid var(--color-input-border); border-radius: var(--radius-md); background: var(--color-card-bg); }
+
+/* Carousel */
+.ws .carousel { margin-bottom: 1.5rem; }
+.ws .carousel-slide { min-height: 15rem; }
+.ws .carousel-dots { display: flex; gap: 0.5rem; }
+.ws .carousel-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-input-border); cursor: pointer; }
+.ws .carousel-dot.active { background: var(--color-neptune-glow); }
+.ws button.carousel-btn { font: inherit; font-size: 1.5rem; }
+.ws-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-neptune-glow); background: transparent; cursor: pointer; }
+.ws-dot[aria-current="true"] { background: var(--color-neptune-glow); }
+.ws-broken .carousel-btn:focus, .ws-broken a:focus { outline: none; box-shadow: none; }
+
+/* Moving scene */
+.ws-hero { position: relative; height: 20rem; overflow: hidden; border-radius: var(--radius-lg); background: #05071a; margin-bottom: 1.5rem; }
+.ws-scene, .ws-stars { position: absolute; inset: 0; }
+.ws-stars { right: -600px; background-image: radial-gradient(2px 2px at 40px 60px, #fff, transparent), radial-gradient(1px 1px at 150px 140px, #c8e0ff, transparent), radial-gradient(2px 2px at 230px 30px, #fff, transparent); background-size: 300px 200px; animation: ws-drift 8s linear infinite; }
+.ws-stars--far { opacity: 0.5; background-position: 90px 100px; animation-duration: 18s; }
+.ws-planet { position: absolute; width: 11rem; height: 11rem; border-radius: 50%; top: 3rem; left: 10%; background: radial-gradient(circle at 35% 35%, #9ec5ff, #2d3a8c 70%, #141a4a); animation: ws-float 6s ease-in-out infinite alternate; }
+.ws-hero-text { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.75rem 1rem; background: rgba(5, 7, 26, 0.85); color: #fff; }
+@keyframes ws-drift { to { transform: translateX(-600px); } }
+@keyframes ws-float { to { transform: translate(14rem, 3rem) scale(1.2); } }
+.ws-cards { display: grid; gap: 6rem; margin: 6rem 0; overflow-x: clip; }
+.ws-card { opacity: 0; transform: translateX(60%) rotate(8deg); transition: transform 0.9s cubic-bezier(.2,1.4,.4,1), opacity 0.9s; }
+.ws-card:nth-child(even) { transform: translateX(-60%) rotate(-8deg); }
+.ws-card.in { opacity: 1; transform: none; }
+.ws-controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+.ws-paused * { animation-play-state: paused !important; }
+.ws-tiny { text-align: right; color: #3a4070; font-size: 0.625rem; cursor: pointer; }
+
+/* Only the fixed version respects the reduce motion setting */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ws-fixed .ws-stars, .ws-fixed .ws-planet { animation: none; }
+  .ws-fixed .ws-card { opacity: 1; transform: none; transition: none; }
+  .ws-fixed .carousel-track { transition: none; }
+}
+
+/* Timeouts */
+.ws-toast { position: fixed; right: 0.5rem; bottom: 0.5rem; padding: 0.5rem 0.75rem; background: var(--color-neptune-surface); border: 1px solid var(--color-card-border); border-radius: var(--radius-sm); font-size: 0.75rem; }
+.ws-toast p { margin: 0; }
+.ws-toast-link { text-decoration: underline; cursor: pointer; color: var(--color-neptune-glow); }
+.ws-dialog { margin: auto; max-width: 26rem; padding: 1.5rem; border: 2px solid var(--color-neptune-glow); border-radius: var(--radius-lg); background: var(--color-neptune-surface); color: var(--color-text-primary); }
+.ws-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.ws [hidden] { display: none; }
